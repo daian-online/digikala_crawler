@@ -30,7 +30,7 @@ class LoginSignupApp:
         else:
             self.users = dict()
 
-    def ave_users(self):
+    def save_users(self):
         """Save users to JSON file"""
         with open(self.users_file, 'w') as f:
             json.dump(self.users, f, indent=4)
@@ -210,3 +210,5 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = LoginSignupApp(root)
     root.mainloop()
+
+    ave_users
