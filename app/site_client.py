@@ -1,3 +1,5 @@
+from itertools import product
+
 import requests
 from fake_useragent import UserAgent
 
@@ -21,5 +23,12 @@ class SiteClient:
 
         return api_content
 
+    def find_products(self):
+        json = self.call_api()
+        data = json["data"]["products"]
+        products = dict()
 
+        for index, value in enumerate(data):
+            products[index] = value
 
+        return products
