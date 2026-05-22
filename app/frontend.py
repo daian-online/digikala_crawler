@@ -5,6 +5,8 @@
 # from datetime import datetime
 #
 # from load_json import load_json
+#
+#
 # class LoginSignupApp:
 #     def __init__(self, root):
 #         self.root = root
@@ -15,6 +17,9 @@
 #         # Data file
 #         self.users_file = "../data/users.json"
 #         self.load_users()
+#
+#         # Track current user
+#         self.current_user = None
 #
 #         # Create main container
 #         self.main_container = tk.Frame(self.root)
@@ -42,6 +47,7 @@
 #
 #     def show_login(self):
 #         """Display login form"""
+#         self.current_user = None
 #         self.clear_container()
 #
 #         # Title
@@ -117,6 +123,7 @@
 #
 #     def show_dashboard(self, username):
 #         """Display user dashboard after successful login"""
+#         self.current_user = username
 #         self.clear_container()
 #
 #         user_info = self.users.get(username, {})
@@ -143,10 +150,154 @@
 #         for detail in details:
 #             tk.Label(info_frame, text=detail, font=("Arial", 11)).pack(pady=3)
 #
+#         # Continue button (new)
+#         continue_btn = tk.Button(self.main_container, text="Continue", font=("Arial", 12),
+#                                  bg="#FF9800", fg="white", width=20, command=self.show_next_page)
+#         continue_btn.pack(pady=10)
+#
 #         # Logout button
 #         logout_btn = tk.Button(self.main_container, text="Logout", font=("Arial", 12),
 #                                bg="#f44336", fg="white", width=20, command=self.show_login)
-#         logout_btn.pack(pady=30)
+#         logout_btn.pack(pady=10)
+#
+#         # Delete Account button
+#         delete_btn = tk.Button(self.main_container, text="Delete Account", font=("Arial", 12),
+#                                bg="#9C27B0", fg="white", width=20, command=self.delete_account)
+#         delete_btn.pack(pady=10)
+#
+#     def show_next_page(self):
+#         """Show the next page after dashboard"""
+#         self.clear_container()
+#
+#         # Title
+#         title = tk.Label(self.main_container, text="Main Menu", font=("Arial", 24, "bold"))
+#         title.pack(pady=30)
+#
+#         # Description
+#         desc = tk.Label(self.main_container,
+#                         text="This is the main application page.\nChoose an option below:",
+#                         font=("Arial", 12), justify="center")
+#         desc.pack(pady=20)
+#
+#         # Button to view private information
+#         private_info_btn = tk.Button(self.main_container, text="View Private Information",
+#                                      font=("Arial", 12), bg="#2196F3", fg="white",
+#                                      width=25, command=self.show_private_info)
+#         private_info_btn.pack(pady=10)
+#
+#         # Back to dashboard button
+#         back_btn = tk.Button(self.main_container, text="Back to Dashboard",
+#                              font=("Arial", 12), bg="#607D8B", fg="white",
+#                              width=25, command=lambda: self.show_dashboard(self.current_user))
+#         back_btn.pack(pady=10)
+#
+#         # Logout button
+#         logout_btn = tk.Button(self.main_container, text="Logout",
+#                                font=("Arial", 12), bg="#f44336", fg="white",
+#                                width=25, command=self.show_login)
+#         logout_btn.pack(pady=10)
+#
+#     def show_private_info(self):
+#         """Show private information page"""
+#         self.clear_container()
+#
+#         user_info = self.users.get(self.current_user, {})
+#
+#         # Title
+#         title = tk.Label(self.main_container, text="Private Information",
+#                          font=("Arial", 20, "bold"))
+#         title.pack(pady=20)
+#
+#         # Warning
+#         warning = tk.Label(self.main_container, text="🔒 SENSITIVE INFORMATION 🔒",
+#                            font=("Arial", 12, "bold"), fg="red")
+#         warning.pack(pady=10)
+#
+#         # Private info frame
+#         info_frame = tk.Frame(self.main_container, relief="solid", borderwidth=2)
+#         info_frame.pack(pady=20, padx=20, fill="both")
+#
+#         tk.Label(info_frame, text="User Private Data:", font=("Arial", 14, "bold")).pack(pady=10)
+#
+#         private_details = [
+#             f"User ID: {hash(self.current_user) % 10000}",
+#             f"Account Status: Active",
+#             f"Security Level: Standard",
+#             f"Last Login: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+#             f"Email Verified: Yes",
+#             f"2FA Enabled: No",
+#             f"Account Type: Regular User"
+#         ]
+#
+#         for detail in private_details:
+#             tk.Label(info_frame, text=detail, font=("Arial", 11), fg="darkblue").pack(pady=5)
+#
+#         # Buttons frame
+#         button_frame = tk.Frame(self.main_container)
+#         button_frame.pack(pady=20)
+#
+#         # Continue button (goes to next page/main menu)
+#         continue_btn = tk.Button(button_frame, text="Continue", font=("Arial", 12),
+#                                  bg="#4CAF50", fg="white", width=15,
+#                                  command=self.show_next_page)
+#         continue_btn.pack(side="left", padx=10)
+#
+#         # Back button
+#         back_btn = tk.Button(button_frame, text="Back", font=("Arial", 12),
+#                              bg="#FF9800", fg="white", width=15,
+#                              command=self.show_next_page)
+#         back_btn.pack(side="left", padx=10)
+#
+#         # Logout button
+#         logout_btn = tk.Button(button_frame, text="Logout", font=("Arial", 12),
+#                                bg="#f44336", fg="white", width=15,
+#                                command=self.show_login)
+#         logout_btn.pack(side="left", padx=10)
+#
+#     def delete_account(self):
+#         """Delete the current user's account"""
+#         # Confirm deletion
+#         result = messagebox.askyesno("Delete Account",
+#                                      "⚠️ WARNING: This action is permanent!\n\n"
+#                                      "Are you sure you want to delete your account?\n"
+#                                      "All your data will be lost forever.")
+#
+#         if result:
+#             # Double confirmation
+#             confirm = messagebox.askyesno("Final Confirmation",
+#                                           "Type 'YES' to confirm account deletion",
+#                                           icon='warning')
+#
+#             if confirm:
+#                 # Create a dialog for password confirmation
+#                 password_dialog = tk.Toplevel(self.root)
+#                 password_dialog.title("Confirm Password")
+#                 password_dialog.geometry("300x150")
+#                 password_dialog.transient(self.root)
+#                 password_dialog.grab_set()
+#
+#                 tk.Label(password_dialog, text="Enter your password to confirm:",
+#                          font=("Arial", 10)).pack(pady=10)
+#
+#                 password_entry = tk.Entry(password_dialog, show="*", width=25)
+#                 password_entry.pack(pady=10)
+#
+#                 def verify_and_delete():
+#                     entered_password = password_entry.get()
+#                     if self.users[self.current_user]['password'] == entered_password:
+#                         # Delete user
+#                         del self.users[self.current_user]
+#                         self.save_users()
+#                         password_dialog.destroy()
+#                         messagebox.showinfo("Account Deleted",
+#                                             "Your account has been successfully deleted.")
+#                         self.show_login()
+#                     else:
+#                         messagebox.showerror("Error", "Incorrect password. Account not deleted.")
+#                         password_dialog.destroy()
+#
+#                 tk.Button(password_dialog, text="Confirm Delete",
+#                           command=verify_and_delete, bg="#f44336", fg="white").pack(pady=10)
 #
 #     def login(self):
 #         """Handle login logic"""
@@ -203,28 +354,22 @@
 #
 #         messagebox.showinfo("Success", "Account created successfully! Please login.")
 #         self.show_login()
-#
-#
-# # Run the app
-# if __name__ == "__main__":
-#     root = tk.Tk()
-#     app = LoginSignupApp(root)
-#     root.mainloop()
-#
 import json
 import os
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 from datetime import datetime
+from tkinter import scrolledtext
 
 from load_json import load_json
+from site_client import SiteClient  # Assuming you saved your API client in site_client.py
 
 
 class LoginSignupApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Login & Signup App")
-        self.root.geometry("400x500")
+        self.root.geometry("500x600")
         self.root.resizable(True, True)
 
         # Data file
@@ -363,7 +508,7 @@ class LoginSignupApp:
         for detail in details:
             tk.Label(info_frame, text=detail, font=("Arial", 11)).pack(pady=3)
 
-        # Continue button (new)
+        # Continue button
         continue_btn = tk.Button(self.main_container, text="Continue", font=("Arial", 12),
                                  bg="#FF9800", fg="white", width=20, command=self.show_next_page)
         continue_btn.pack(pady=10)
@@ -379,7 +524,7 @@ class LoginSignupApp:
         delete_btn.pack(pady=10)
 
     def show_next_page(self):
-        """Show the next page after dashboard"""
+        """Show the main menu page"""
         self.clear_container()
 
         # Title
@@ -398,17 +543,129 @@ class LoginSignupApp:
                                      width=25, command=self.show_private_info)
         private_info_btn.pack(pady=10)
 
+        # Button to search products
+        search_btn = tk.Button(self.main_container, text="Search Products",
+                               font=("Arial", 12), bg="#4CAF50", fg="white",
+                               width=25, command=self.show_search_page)
+        search_btn.pack(pady=10)
+
         # Back to dashboard button
         back_btn = tk.Button(self.main_container, text="Back to Dashboard",
                              font=("Arial", 12), bg="#607D8B", fg="white",
                              width=25, command=lambda: self.show_dashboard(self.current_user))
         back_btn.pack(pady=10)
 
-        # Logout button
-        logout_btn = tk.Button(self.main_container, text="Logout",
-                               font=("Arial", 12), bg="#f44336", fg="white",
-                               width=25, command=self.show_login)
-        logout_btn.pack(pady=10)
+    def show_search_page(self):
+        """Show search page for products"""
+        self.clear_container()
+
+        # Title
+        title = tk.Label(self.main_container, text="Search Products", font=("Arial", 20, "bold"))
+        title.pack(pady=20)
+
+        # Search frame
+        search_frame = tk.Frame(self.main_container)
+        search_frame.pack(pady=20)
+
+        tk.Label(search_frame, text="Enter product name:", font=("Arial", 12)).pack(side="left", padx=5)
+
+        self.search_entry = tk.Entry(search_frame, font=("Arial", 12), width=25)
+        self.search_entry.pack(side="left", padx=5)
+
+        search_button = tk.Button(search_frame, text="Search", font=("Arial", 10),
+                                  bg="#2196F3", fg="white", command=self.search_products)
+        search_button.pack(side="left", padx=5)
+
+        # Results frame with scrollbar
+        results_frame = tk.Frame(self.main_container)
+        results_frame.pack(pady=20, fill="both", expand=True, padx=20)
+
+        tk.Label(results_frame, text="Search Results:", font=("Arial", 12, "bold")).pack(anchor="w")
+
+        # Create a canvas with scrollbar for results
+        self.results_canvas = tk.Canvas(results_frame, height=300)
+        scrollbar = tk.Scrollbar(results_frame, orient="vertical", command=self.results_canvas.yview)
+        self.scrollable_frame = tk.Frame(self.results_canvas)
+
+        self.scrollable_frame.bind("<Configure>", lambda e: self.results_canvas.configure(
+            scrollregion=self.results_canvas.bbox("all")))
+
+        self.results_canvas.create_window((0, 0), window=self.scrollable_frame, anchor="nw")
+        self.results_canvas.configure(yscrollcommand=scrollbar.set)
+
+        self.results_canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+        # Store results label references
+        self.result_labels = []
+
+        # Back button
+        back_btn = tk.Button(self.main_container, text="Back to Main Menu",
+                             font=("Arial", 12), bg="#607D8B", fg="white",
+                             width=20, command=self.show_next_page)
+        back_btn.pack(pady=10)
+
+    def search_products(self):
+        """Search for products using the API"""
+        query = self.search_entry.get().strip()
+
+        if not query:
+            messagebox.showwarning("Warning", "Please enter a product name to search")
+            return
+
+        # Clear previous results
+        for label in self.result_labels:
+            label.destroy()
+        self.result_labels.clear()
+
+        # Show loading message
+        loading_label = tk.Label(self.scrollable_frame, text="Searching... Please wait",
+                                 font=("Arial", 10), fg="blue")
+        loading_label.pack(pady=10)
+        self.result_labels.append(loading_label)
+        self.root.update()
+
+        try:
+            # Call the API
+            site_client = SiteClient(query=query, page=1)
+            products = site_client.find_products()
+
+            # Remove loading message
+            loading_label.destroy()
+            self.result_labels.remove(loading_label)
+
+            if not products:
+                no_results = tk.Label(self.scrollable_frame, text="No products found. Try a different search term.",
+                                      font=("Arial", 11), fg="red")
+                no_results.pack(pady=10)
+                self.result_labels.append(no_results)
+            else:
+                # Display products (only names)
+                result_count = tk.Label(self.scrollable_frame,
+                                        text=f"Found {len(products)} product(s):",
+                                        font=("Arial", 11, "bold"), fg="green")
+                result_count.pack(pady=5)
+                self.result_labels.append(result_count)
+
+                for idx, (product_name, product_id) in enumerate(products.items(), 1):
+                    # Truncate long product names
+                    display_name = product_name if len(product_name) <= 60 else product_name[:57] + "..."
+                    product_label = tk.Label(self.scrollable_frame,
+                                             text=f"{idx}. {display_name}",
+                                             font=("Arial", 10),
+                                             wraplength=400,
+                                             justify="left",
+                                             anchor="w")
+                    product_label.pack(fill="x", pady=2, padx=10)
+                    self.result_labels.append(product_label)
+
+        except Exception as e:
+            loading_label.destroy()
+            error_label = tk.Label(self.scrollable_frame,
+                                   text=f"Error searching products: {str(e)}",
+                                   font=("Arial", 10), fg="red")
+            error_label.pack(pady=10)
+            self.result_labels.append(error_label)
 
     def show_private_info(self):
         """Show private information page"""
@@ -449,7 +706,7 @@ class LoginSignupApp:
         button_frame = tk.Frame(self.main_container)
         button_frame.pack(pady=20)
 
-        # Continue button (goes to next page/main menu)
+        # Continue button (goes to main menu)
         continue_btn = tk.Button(button_frame, text="Continue", font=("Arial", 12),
                                  bg="#4CAF50", fg="white", width=15,
                                  command=self.show_next_page)
@@ -574,3 +831,4 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = LoginSignupApp(root)
     root.mainloop()
+
