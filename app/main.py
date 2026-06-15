@@ -1,11 +1,14 @@
 import tkinter as tk
+from app import App
 
-from site_client import SiteClient
-from frontend import LoginSignupApp
+
+def main():
+    """
+    Entry point of Digikala Crawler UI application
+    """
+    app = App()
+    app.mainloop()
+
 
 if __name__ == "__main__":
-    root = tk.Tk()
-    app = LoginSignupApp(root=root)
-    root.mainloop()
-
-
+    main()
