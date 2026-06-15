@@ -1,7 +1,7 @@
 import json
 import os
 
-DATA_PATH = "data/data.json"
+DATA_PATH = "../data/data.json"
 
 
 class UserStorage:
