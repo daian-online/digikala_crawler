@@ -1,7 +1,5 @@
-import json
 import requests
 from fake_useragent import UserAgent
-
 
 class SiteClient:
     def __init__(self, query: str = "", page: int = 1, base_url: str = "https://api.digikala.com/v1/search/?"):
