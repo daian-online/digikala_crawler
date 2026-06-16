@@ -47,3 +47,19 @@ class SiteClient:
         except (KeyError, TypeError) as e:
             print(f"Error parsing products: {e}")
             return {}
+
+    def find_filters_title_and_id(self) -> dict:
+        json_data = self.call_api()
+        if not json_data:
+            return {}
+
+        data = json_data["data"]["filters"]
+        filters = dict()
+        filters_count = 0
+
+        for filter in data.values():
+            if filter["title"]:
+                filter.update({filters_count: filter["title"]})
+
+                filters_count += 1
+        return filters
