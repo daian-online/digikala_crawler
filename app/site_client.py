@@ -9,57 +9,70 @@ class SiteClient:
         self.url = base_url + f"page={page}&q={query}"
         self.ua = UserAgent()
         self.user_agent = self.ua.random
+        self.json_data = self.call_api()
 
     def call_api(self) -> dict | None:
         try:
             headers = {"User-Agent": self.user_agent}
             response = requests.get(self.url, headers=headers)
             response.raise_for_status()
-            api_content = response.json()
-
-            # with open("../data/data.json", "w", encoding="utf-8") as f:
-            #     json.dump(api_content, f, indent=4)
-
-            return api_content
+            return response.json()
         except requests.exceptions.RequestException as e:
             print(f"API call failed: {e}")
             return None
 
     def find_products(self) -> dict:
-        """Returns a dictionary of product names and their IDs"""
-        json_data = self.call_api()
-
-        if not json_data:
+        if not self.json_data:
             return {}
 
         try:
-            data = json_data["data"]["products"]
+            data = self.json_data["data"]["products"]
             products = {}
-
             for product in data:
                 product_id = product.get("id")
                 title_fa = product.get("title_fa")
-
                 if title_fa and product_id:
-                    products[title_fa] = product_id
-
+                    products.update({title_fa: product_id})
             return products
         except (KeyError, TypeError) as e:
             print(f"Error parsing products: {e}")
             return {}
 
     def find_filters_title_and_id(self) -> dict:
-        json_data = self.call_api()
-        if not json_data:
+        if not self.json_data:
             return {}
 
-        data = json_data["data"]["filters"]
-        filters = dict()
-        filters_count = 0
+        try:
+            data = self.json_data["data"]["filters"]
+            filters = dict()
+            filters_count = 0
 
-        for filter in data.values():
-            if filter["title"]:
-                filter.update({filters_count: filter["title"]})
+            for filter_item in data.values():
+                title = filter_item.get("title")
+                if title:
+                    filters.update({filters_count: title})
+                    filters_count += 1
+            return filters
+        except (KeyError, TypeError) as e:
+            print(f"Error parsing filter titles: {e}")
+            return {}
 
-                filters_count += 1
-        return filters
+    def find_filters_option(self) -> dict:
+        if not self.json_data:
+            return {}
+
+        try:
+            data = self.json_data["data"]["filters"]
+            filters_count = 0
+            filter_options = dict()
+
+            for filter_item in data.values():
+                options = filter_item.get("options")
+                if options:
+                    filter_options.update({filters_count: options})
+                    filters_count += 1
+
+            return filter_options
+        except (KeyError, TypeError) as e:
+            print(f"Error parsing filter options: {e}")
+            return {}
