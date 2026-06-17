@@ -76,3 +76,15 @@ class SiteClient:
         except (KeyError, TypeError) as e:
             print(f"Error parsing filter options: {e}")
             return {}
+
+if __name__ == "__main__":
+    site_client = SiteClient()
+
+    filters_name_and_id = site_client.find_filters_title_and_id()
+    filter_options = site_client.find_filters_option()
+    filters = dict()
+
+    for name, options in zip(filters_name_and_id.values(), filter_options.values()):
+        filters.update({name: options})
+
+    print(filters)
