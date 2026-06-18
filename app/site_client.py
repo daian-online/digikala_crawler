@@ -83,6 +83,21 @@ class SiteClient:
             print(f"Error parsing filter options: {e}")
             return {}
 
+    def get_data(self):
+        products = self.find_products()
+        filters_info = self.find_filters_title_id_type()
+        filters_options = self.find_filters_option()
+
+        data = {
+            "products": products,
+            "filters": {
+                "title": filters_info["title"],
+                "type": filters_info["type"],
+                "options": filters_options,
+            }
+        }
+
+        return data
 if __name__ == "__main__":
     site_client = SiteClient()
 
