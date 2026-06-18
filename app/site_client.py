@@ -38,7 +38,7 @@ class SiteClient:
             print(f"Error parsing products: {e}")
             return {}
 
-    def find_filters_title_and_id(self) -> dict:
+    def find_filters_title_id_type(self) -> dict:
         if not self.json_data:
             return {}
 
@@ -49,12 +49,18 @@ class SiteClient:
 
             for filter_item in data.values():
                 title = filter_item.get("title")
+                type = filter_item.get("type")
                 if title:
-                    filters.update({filters_count: title})
+                    filters.update({
+                        filters_count: {
+                            "title": title,
+                            "type": type
+                        }
+                    })
                     filters_count += 1
             return filters
         except (KeyError, TypeError) as e:
-            print(f"Error parsing filter titles: {e}")
+            print(f"Error parsing filter: {e}")
             return {}
 
     def find_filters_option(self) -> dict:
