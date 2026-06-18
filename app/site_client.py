@@ -2,19 +2,22 @@ import requests
 from fake_useragent import UserAgent
 
 class SiteClient:
-    def __init__(self, query: str = "", page: int = 1, base_url: str = "https://api.digikala.com/v1/search/?"):
-        self.base_url = base_url
+    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v1/search/?"):
+        self.api_url = api_url
         self.page = page
         self.query = query
-        self.url = base_url + f"page={page}&q={query}"
         self.ua = UserAgent()
         self.user_agent = self.ua.random
         self.json_data = self.call_api()
 
-    def call_api(self) -> dict | None:
+    def call_api(self, additional_text: str=None) -> dict | None:
+        if additional_text:
+            url = f"{self.api_url}?{additional_text}&page={self.page}&q={self.query}"
+        else:
+            url = f"{self.api_url}page={self.page}&q={self.query}"
         try:
             headers = {"User-Agent": self.user_agent}
-            response = requests.get(self.url, headers=headers)
+            response = requests.get(url, headers=headers)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
@@ -75,8 +78,10 @@ class SiteClient:
             for filter_item in data.values():
                 options = filter_item.get("options")
                 if options:
-                    filter_options.update({filters_count: options})
+                    filter_options.update({filters_count: options[0]})
                     filters_count += 1
+                    if filters_count >= len(data.values):
+                        break
 
             return filter_options
         except (KeyError, TypeError) as e:
@@ -98,14 +103,16 @@ class SiteClient:
         }
 
         return data
+
+    def unknown(self, filter_title, option_id):
+        new_text = f"{filter_title}[0]={option_id}"
+        return new_text
+
 if __name__ == "__main__":
-    site_client = SiteClient()
-
-    filters_name_and_id = site_client.find_filters_title_and_id()
-    filter_options = site_client.find_filters_option()
-    filters = dict()
-
-    for name, options in zip(filters_name_and_id.values(), filter_options.values()):
-        filters.update({name: options})
-
-    print(filters)
+    query = "پی اس فایو"
+    site_client = SiteClient(query=query, page=1)
+    data = site_client.get_data()
+    # new_data = site_client.unknown(data["products"][0], data["filters"])
+    filter_title = "برند"
+    option_id = 0
+    new_text = site_client.unknown(filter_title, option_id)
