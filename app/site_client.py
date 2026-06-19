@@ -2,9 +2,10 @@ import requests
 from fake_useragent import UserAgent
 
 class SiteClient:
-    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v1/search/?"):
+    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v3/search/?"):
         self.api_url = api_url
         self.page = page
+        self.columns_per_page = 1
         self.query = query
         self.ua = UserAgent()
         self.user_agent = self.ua.random
@@ -12,6 +13,7 @@ class SiteClient:
 
     def call_api(self, additional_params=None):
         params = {
+            "columns_per_page": self.columns_per_page,
             "page": self.page,
             "q": self.query
         }
@@ -26,7 +28,7 @@ class SiteClient:
         }
 
         response = requests.get(
-            "https://api.digikala.com/v1/search/",
+            self.api_url,
             params=params,
             headers=headers,
             timeout=30
@@ -40,8 +42,9 @@ class SiteClient:
             return {}
 
         try:
-            data = self.json_data["data"]["products"]
+            data = self.json_data["data"]["widgets"][0]["data"]["widgets"]
             products = {}
+
             for product in data:
                 product_id = product.get("id")
                 title_fa = product.get("title_fa")
