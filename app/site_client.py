@@ -10,19 +10,30 @@ class SiteClient:
         self.user_agent = self.ua.random
         self.json_data = self.call_api()
 
-    def call_api(self, additional_text: str=None) -> dict | None:
-        if additional_text:
-            url = f"{self.api_url}?{additional_text}&page={self.page}&q={self.query}"
-        else:
-            url = f"{self.api_url}page={self.page}&q={self.query}"
-        try:
-            headers = {"User-Agent": self.user_agent}
-            response = requests.get(url, headers=headers)
-            response.raise_for_status()
-            return response.json()
-        except requests.exceptions.RequestException as e:
-            print(f"API call failed: {e}")
-            return None
+    def call_api(self, additional_params=None):
+        params = {
+            "page": self.page,
+            "q": self.query
+        }
+
+        if additional_params:
+            params.update(additional_params)
+
+        headers = {
+            "User-Agent": self.user_agent,
+            "Accept": "application/json",
+            "Accept-Language": "fa-IR,fa;q=0.9"
+        }
+
+        response = requests.get(
+            "https://api.digikala.com/v1/search/",
+            params=params,
+            headers=headers,
+            timeout=30
+        )
+
+        response.raise_for_status()
+        return response.json()
 
     def find_products(self) -> dict:
         if not self.json_data:
