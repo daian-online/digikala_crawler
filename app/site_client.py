@@ -64,12 +64,14 @@ class SiteClient:
             filters = dict()
             filters_count = 0
 
-            for filter_item in data.values():
-                title = filter_item.get("title")
-                type = filter_item.get("type")
+            for key, value in data.items():
+                name = key
+                title = value.get("title")
+                type = value.get("type")
                 if title:
                     filters.update({
                         filters_count: {
+                            "name": name,
                             "title": title,
                             "type": type
                         }
@@ -124,7 +126,9 @@ if __name__ == "__main__":
     query = "پی اس فایو"
     site_client = SiteClient(query=query, page=1)
     data = site_client.get_data()
-
-    filter_title = "برند"
-    option_id = 0
-    new_text = site_client.unknown(filter_title, option_id)
+    filter_title = data["filters"][0]["title"]
+    option_id = data["options"][0][3]["id"]
+    additional_param = site_client.unknown(filter_title, option_id)
+    site_client= site_client.call_api(additional_params=additional_param)
+    data = site_client.get_data()
+    print(data)
