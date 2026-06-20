@@ -9,8 +9,8 @@ class SiteClient:
         self.query = query
         self.ua = UserAgent()
         self.user_agent = self.ua.random
-        self.json_data = self.call_api()
         self.additional_params = additional_params
+        self.json_data = self.call_api()
 
     def call_api(self):
         params = {
@@ -21,6 +21,7 @@ class SiteClient:
 
         if self.additional_params:
             params.update(self.additional_params)
+            params["q"] = self.query
 
         headers = {
             "User-Agent": self.user_agent,
@@ -130,6 +131,6 @@ if __name__ == "__main__":
     filter_title = data["filters"][0]["name"]
     option_id = data["options"][0][3]["id"]
     additional_param = site_client.unknown(filter_title, option_id)
-    site_client= SiteClient(query=query, page=1, additional_param=additional_param)
+    site_client= SiteClient(query=query, page=1, additional_params=additional_param)
     data = site_client.get_data()
     print(data)
