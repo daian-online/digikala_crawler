@@ -46,8 +46,8 @@ class SiteClient:
             products = {}
 
             for product in data:
-                product_id = product.get("id")
-                title_fa = product.get("title_fa")
+                product_id = product["data"].get("id")
+                title_fa = product["data"].get("title_fa")
                 if title_fa and product_id:
                     products.update({title_fa: product_id})
             return products
