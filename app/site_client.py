@@ -2,7 +2,7 @@ import requests
 from fake_useragent import UserAgent
 
 class SiteClient:
-    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v3/search/?"):
+    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v3/search/?", additional_params: dict = None):
         self.api_url = api_url
         self.page = page
         self.columns_per_page = 1
@@ -10,16 +10,17 @@ class SiteClient:
         self.ua = UserAgent()
         self.user_agent = self.ua.random
         self.json_data = self.call_api()
+        self.additional_params = additional_params
 
-    def call_api(self, additional_params=None):
+    def call_api(self):
         params = {
             "columns_per_page": self.columns_per_page,
             "page": self.page,
             "q": self.query
         }
 
-        if additional_params:
-            params.update(additional_params)
+        if self.additional_params:
+            params.update(self.additional_params)
 
         headers = {
             "User-Agent": self.user_agent,
@@ -126,9 +127,9 @@ if __name__ == "__main__":
     query = "پی اس فایو"
     site_client = SiteClient(query=query, page=1)
     data = site_client.get_data()
-    filter_title = data["filters"][0]["title"]
+    filter_title = data["filters"][0]["name"]
     option_id = data["options"][0][3]["id"]
     additional_param = site_client.unknown(filter_title, option_id)
-    site_client= site_client.call_api(additional_params=additional_param)
+    site_client= SiteClient(query=query, page=1, additional_param=additional_param)
     data = site_client.get_data()
     print(data)
