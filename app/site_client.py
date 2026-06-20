@@ -85,19 +85,17 @@ class SiteClient:
             return {}
 
         try:
-            data = self.json_data["data"]["filters"]
+            data = self.json_data["data"]["widgets"][0]["data"]["filters"]
+            filters_option = dict()
             filters_count = 0
-            filter_options = dict()
 
-            for filter_item in data.values():
-                options = filter_item.get("options")
-                if options:
-                    filter_options.update({filters_count: options[0]})
-                    filters_count += 1
-                    if filters_count >= len(data.values):
-                        break
+            for key, value in data.items():
+                option = value.get("options")
+                filters_option.update({filters_count: option})
+                filters_count += 1
 
-            return filter_options
+            return filters_option
+
         except (KeyError, TypeError) as e:
             print(f"Error parsing filter options: {e}")
             return {}
@@ -109,24 +107,24 @@ class SiteClient:
 
         data = {
             "products": products,
-            "filters": {
-                "title": filters_info["title"],
-                "type": filters_info["type"],
-                "options": filters_options,
-            }
+            "filters": filters_info,
+            "options": filters_options
+
         }
 
         return data
 
     def unknown(self, filter_title, option_id):
-        new_text = f"{filter_title}[0]={option_id}"
-        return new_text
+        additional_param = {
+            f"{filter_title}[0]": option_id
+        }
+        return additional_param
 
 if __name__ == "__main__":
     query = "پی اس فایو"
     site_client = SiteClient(query=query, page=1)
     data = site_client.get_data()
-    # new_data = site_client.unknown(data["products"][0], data["filters"])
+
     filter_title = "برند"
     option_id = 0
     new_text = site_client.unknown(filter_title, option_id)
