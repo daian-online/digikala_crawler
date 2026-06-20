@@ -60,7 +60,7 @@ class SiteClient:
             return {}
 
         try:
-            data = self.json_data["data"]["filters"]
+            data = self.json_data["data"]["widgets"][0]["data"]["filters"]
             filters = dict()
             filters_count = 0
 
