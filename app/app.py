@@ -4,6 +4,20 @@ from tkinter import messagebox
 from storage import UserStorage
 from site_client import SiteClient
 
+try:
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+    PERSIAN_SUPPORT = True
+except ImportError:
+    PERSIAN_SUPPORT = False
+
+def fix_persian(text: str) -> str:
+    """Reshape and reorder Persian/Arabic text for correct Tkinter rendering."""
+    if not PERSIAN_SUPPORT:
+        return text
+    reshaped = arabic_reshaper.reshape(text)
+    return get_display(reshaped)
+
 
 BG_COLOR = "#111827"
 CARD_COLOR = "#1f2937"
@@ -275,6 +289,16 @@ class SearchPage(BasePage):
             command=self.search
         ).pack(side="left")
 
+        tk.Button(
+            top,
+            text="✕ Remove Filters",
+            bg="#6b7280",
+            fg="white",
+            relief="flat",
+            cursor="hand2",
+            command=self.remove_filters
+        ).pack(side="left", padx=(8, 0))
+
         content = tk.Frame(
             self,
             bg=BG_COLOR
@@ -304,9 +328,9 @@ class SearchPage(BasePage):
         filter_container = tk.Frame(
             content,
             bg="#374151",
-            width=250
+            width=320
         )
-
+        filter_container.pack(side="right", fill="y")
         filter_container.pack_propagate(False)
 
         tk.Label(
@@ -336,8 +360,7 @@ class SearchPage(BasePage):
 
         self.filter_frame.bind(
             "<Configure>",
-            lambda e:
-            self.canvas.configure(
+            lambda e: self.canvas.configure(
                 scrollregion=self.canvas.bbox("all")
             )
         )
@@ -348,25 +371,33 @@ class SearchPage(BasePage):
             anchor="nw"
         )
 
-        self.canvas.configure(
-            yscrollcommand=self.scrollbar.set
-        )
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        self.canvas.bind("<Enter>", lambda e: (
+            self.canvas.bind_all("<Button-4>", self._on_mousewheel),
+            self.canvas.bind_all("<Button-5>", self._on_mousewheel),
+            self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
+        ))
+        self.canvas.bind("<Leave>", lambda e: (
+            self.canvas.unbind_all("<Button-4>"),
+            self.canvas.unbind_all("<Button-5>"),
+            self.canvas.unbind_all("<MouseWheel>")
+        ))
 
-        self.canvas.pack(
-            side="left",
-            fill="both",
-            expand=True
-        )
-
-        self.scrollbar.pack(
-            side="right",
-            fill="y"
-        )
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.scrollbar.pack(side="right", fill="y")
 
         self.btn(
             "Back",
             lambda: app.show(MainPage)
         ).pack(pady=10)
+
+    def _on_mousewheel(self, event):
+        if event.num == 4:
+            self.canvas.yview_scroll(-1, "units")
+        elif event.num == 5:
+            self.canvas.yview_scroll(1, "units")
+        else:
+            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
 
     def search(self):
         query = self.search_entry.get().strip()
@@ -414,28 +445,15 @@ class SearchPage(BasePage):
             tk.END
         )
 
-        for title, product_id in products.items():
-
-            self.products_list.insert(
-                tk.END,
-                f"{title}"
-            )
-
-            self.products_list.insert(
-                tk.END,
-                f"ID: {product_id}"
-            )
-
-            self.products_list.insert(
-                tk.END,
-                ""
-            )
+        for i, title in enumerate(products.keys(), start=1):
+            self.products_list.insert(tk.END, f"{i} - {fix_persian(title)}")
 
     def clear_filters(self):
         for widget in self.filter_frame.winfo_children():
             widget.destroy()
 
     def render_filters(self, data):
+        print("RENDER FILTERS CALLED")
         self.clear_filters()
 
         filters = data.get(
@@ -456,7 +474,7 @@ class SearchPage(BasePage):
 
             tk.Label(
                 self.filter_frame,
-                text=filter_title,
+                text=fix_persian(filter_title),
                 bg="#374151",
                 fg="white",
                 font=("Arial", 10, "bold")
@@ -466,7 +484,7 @@ class SearchPage(BasePage):
                 pady=(10, 0)
             )
 
-            if filter_type == "checkbox":
+            if filter_type == "checkbox" and options.get(filter_index):
 
                 filter_options = options.get(
                     filter_index,
@@ -486,7 +504,7 @@ class SearchPage(BasePage):
 
                     tk.Button(
                         self.filter_frame,
-                        text=option_title,
+                        text=fix_persian(option_title),
                         width=25,
                         anchor="w",
                         command=lambda fn=filter_name, oid=option_id: (
@@ -552,6 +570,7 @@ class SearchPage(BasePage):
         )
 
         self.refresh_results()
+        print(self.selected_filters)
 
     def apply_switch_filter(
         self,
@@ -562,6 +581,11 @@ class SearchPage(BasePage):
         ] = 1
 
         self.refresh_results()
+
+    def remove_filters(self):
+        self.selected_filters.clear()
+        if self.current_query:
+            self.refresh_results()
 
 
 class EditAccountPage(BasePage):
