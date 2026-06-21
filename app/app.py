@@ -489,12 +489,9 @@ class SearchPage(BasePage):
                         text=option_title,
                         width=25,
                         anchor="w",
-                        command=lambda
-                        fn=filter_name,
-                        oid=option_id:
-                        self.apply_checkbox_filter(
-                            fn,
-                            oid
+                        command=lambda fn=filter_name, oid=option_id: (
+                            print(fn, oid),
+                            self.apply_checkbox_filter(fn, oid)
                         )
                     ).pack(
                         anchor="w",
