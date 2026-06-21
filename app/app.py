@@ -304,15 +304,10 @@ class SearchPage(BasePage):
         filter_container = tk.Frame(
             content,
             bg="#374151",
-            width=320
+            width=250
         )
 
-        filter_container.pack(
-            side="right",
-            fill="y",
-            padx=10,
-            pady=10
-        )
+        filter_container.pack_propagate(False)
 
         tk.Label(
             filter_container,
