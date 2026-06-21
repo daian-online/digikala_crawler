@@ -74,13 +74,17 @@ class SiteClient:
                 title = value.get("title")
                 type = value.get("type")
                 if title:
-                    filters.update({
-                        str(filters_count): {
-                            "name": name,
-                            "title": title,
-                            "type": type
-                        }
-                    })
+                    entry = {
+                        "name": name,
+                        "title": title,
+                        "type": type
+                    }
+                    if type == "slider":
+                        entry["min"] = value.get("min", 0)
+                        entry["max"] = value.get("max", 0)
+                    if type == "nested_list":
+                        entry["items"] = value.get("items", [])
+                    filters.update({str(filters_count): entry})
                     filters_count += 1
             return filters
         except (KeyError, TypeError) as e:
@@ -102,7 +106,6 @@ class SiteClient:
                 if option and isinstance(option, list):
                     cleaned_options = []
                     for opt in option:
-                        # Ensures we don't include items missing essential keys like title_fa
                         if isinstance(opt, dict) and opt.get("title_fa") is not None:
                             cleaned_options.append(opt)
 
