@@ -288,7 +288,9 @@ class SearchPage(BasePage):
         self.products_list = tk.Listbox(
             content,
             bg=CARD_COLOR,
-            fg="white"
+            fg="white",
+            font=("Arial", 10),
+            width=100
         )
 
         self.products_list.pack(
