@@ -1,8 +1,10 @@
 import requests
 from fake_useragent import UserAgent
 
+
 class SiteClient:
-    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v3/search/?", additional_params: dict = None):
+    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v3/search/?",
+                 additional_params: dict = None):
         self.api_url = api_url
         self.page = page
         self.columns_per_page = 1
@@ -48,10 +50,11 @@ class SiteClient:
             products = {}
 
             for product in data:
-                product_id = product["data"].get("id")
-                title_fa = product["data"].get("title_fa")
-                if title_fa and product_id:
-                    products.update({title_fa: product_id})
+                if product.get("type") == "product" or "id" in product.get("data", {}):
+                    product_id = product["data"].get("id")
+                    title_fa = product["data"].get("title_fa")
+                    if title_fa and product_id:
+                        products.update({title_fa: product_id})
             return products
         except (KeyError, TypeError) as e:
             print(f"Error parsing products: {e}")
@@ -72,7 +75,7 @@ class SiteClient:
                 type = value.get("type")
                 if title:
                     filters.update({
-                        filters_count: {
+                        str(filters_count): {
                             "name": name,
                             "title": title,
                             "type": type
@@ -95,7 +98,17 @@ class SiteClient:
 
             for key, value in data.items():
                 option = value.get("options")
-                filters_option.update({filters_count: option})
+
+                if option and isinstance(option, list):
+                    cleaned_options = []
+                    for opt in option:
+                        # Ensures we don't include items missing essential keys like title_fa
+                        if isinstance(opt, dict) and opt.get("title_fa") is not None:
+                            cleaned_options.append(opt)
+
+                    if cleaned_options:
+                        filters_option.update({str(filters_count): cleaned_options})
+
                 filters_count += 1
 
             return filters_option
@@ -110,14 +123,13 @@ class SiteClient:
         filters_options = self.find_filters_option()
 
         data = {
-            "products": products,
             "filters": filters_info,
-            "options": filters_options
-
+            "options": filters_options,
+            "products": products
         }
 
         return data
-    
+
     @classmethod
     def unknown(cls, filter_title, option_id):
         additional_params = {
@@ -125,13 +137,24 @@ class SiteClient:
         }
         return additional_params
 
+
 if __name__ == "__main__":
     query = "پی اس فایو"
     site_client = SiteClient(query=query, page=1)
     data = site_client.get_data()
-    filter_title = data["filters"][0]["name"]
-    option_id = data["options"][0][3]["id"]
-    additional_param = site_client.unknown(filter_title, option_id)
-    site_client= SiteClient(query=query, page=1, additional_params=additional_param)
-    data = site_client.get_data()
-    print(data)
+
+    try:
+        filter_title = data["filters"]["0"]["name"]
+        option_id = data["options"]["0"][3]["id"]
+
+        additional_param = site_client.unknown(filter_title, option_id)
+        site_client = SiteClient(query=query, page=1, additional_params=additional_param)
+        data = site_client.get_data()
+
+        import json
+
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+    except KeyError:
+        import json
+
+        print(json.dumps(data, ensure_ascii=False, indent=2))
