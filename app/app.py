@@ -5,20 +5,18 @@ from storage import UserStorage
 from site_client import SiteClient
 
 
-# ---------------- THEME ----------------
 BG_COLOR = "#111827"
 CARD_COLOR = "#1f2937"
 BTN_COLOR = "#2563eb"
 TEXT_COLOR = "white"
 
 
-# ---------------- APP CORE ----------------
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
 
         self.title("Digikala Crawler")
-        self.geometry("1000x650")
+        self.geometry("1200x700")
         self.configure(bg=BG_COLOR)
 
         self.storage = UserStorage()
@@ -43,13 +41,15 @@ class App(tk.Tk):
         self.show(LoginPage)
 
     def show(self, page):
+        if page == EditAccountPage:
+            self.frames[EditAccountPage].refresh_user_data()
+
         self.frames[page].tkraise()
 
     def set_user(self, username):
         self.current_user = username
 
 
-# ---------------- BASE UI ----------------
 class BasePage(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg=BG_COLOR)
@@ -76,23 +76,32 @@ class BasePage(tk.Frame):
         )
 
 
-# ---------------- LOGIN ----------------
 class LoginPage(BasePage):
     def __init__(self, parent, app):
         super().__init__(parent)
+
         self.app = app
 
         self.title("Login")
 
         tk.Label(self, text="Username", bg=BG_COLOR, fg="white").pack()
+
         self.username = tk.Entry(self, width=35)
         self.username.pack(pady=5)
 
         tk.Label(self, text="Password", bg=BG_COLOR, fg="white").pack()
-        self.password = tk.Entry(self, width=35, show="*")
+
+        self.password = tk.Entry(
+            self,
+            width=35,
+            show="*"
+        )
         self.password.pack(pady=5)
 
-        self.btn("Login", self.login).pack(pady=10)
+        self.btn(
+            "Login",
+            self.login
+        ).pack(pady=10)
 
         self.btn(
             "Go To Signup",
@@ -106,33 +115,70 @@ class LoginPage(BasePage):
         )
 
         if ok:
-            self.app.set_user(self.username.get().strip())
+            self.app.set_user(
+                self.username.get().strip()
+            )
+
             self.app.show(MainPage)
+
         else:
-            messagebox.showerror("Error", msg)
+            messagebox.showerror(
+                "Error",
+                msg
+            )
 
-
-# ---------------- SIGNUP ----------------
 class SignupPage(BasePage):
     def __init__(self, parent, app):
         super().__init__(parent)
+
         self.app = app
 
         self.title("Create Account")
 
-        tk.Label(self, text="Username", bg=BG_COLOR, fg="white").pack()
-        self.username = tk.Entry(self, width=35)
+        tk.Label(
+            self,
+            text="Username",
+            bg=BG_COLOR,
+            fg="white"
+        ).pack()
+
+        self.username = tk.Entry(
+            self,
+            width=35
+        )
         self.username.pack(pady=5)
 
-        tk.Label(self, text="Gmail (@gmail.com)", bg=BG_COLOR, fg="white").pack()
-        self.gmail = tk.Entry(self, width=35)
+        tk.Label(
+            self,
+            text="Gmail (@gmail.com)",
+            bg=BG_COLOR,
+            fg="white"
+        ).pack()
+
+        self.gmail = tk.Entry(
+            self,
+            width=35
+        )
         self.gmail.pack(pady=5)
 
-        tk.Label(self, text="Password", bg=BG_COLOR, fg="white").pack()
-        self.password = tk.Entry(self, width=35, show="*")
+        tk.Label(
+            self,
+            text="Password",
+            bg=BG_COLOR,
+            fg="white"
+        ).pack()
+
+        self.password = tk.Entry(
+            self,
+            width=35,
+            show="*"
+        )
         self.password.pack(pady=5)
 
-        self.btn("Create Account", self.signup).pack(pady=10)
+        self.btn(
+            "Create Account",
+            self.signup
+        ).pack(pady=10)
 
         self.btn(
             "Back To Login",
@@ -151,19 +197,31 @@ class SignupPage(BasePage):
             )
             return
 
-        ok, msg = self.app.storage.signup(username, gmail, password)
+        ok, msg = self.app.storage.signup(
+            username,
+            gmail,
+            password
+        )
 
         if ok:
-            messagebox.showinfo("Success", msg)
+            messagebox.showinfo(
+                "Success",
+                msg
+            )
+
             self.app.show(LoginPage)
+
         else:
-            messagebox.showerror("Error", msg)
+            messagebox.showerror(
+                "Error",
+                msg
+            )
 
 
-# ---------------- MAIN PAGE ----------------
 class MainPage(BasePage):
     def __init__(self, parent, app):
         super().__init__(parent)
+
         self.app = app
 
         self.title("Dashboard")
@@ -179,19 +237,35 @@ class MainPage(BasePage):
         ).pack(pady=10)
 
 
-# ---------------- SEARCH PAGE ----------------
 class SearchPage(BasePage):
     def __init__(self, parent, app):
         super().__init__(parent)
+
         self.app = app
+
+        self.current_query = ""
+        self.selected_filters = {}
 
         self.title("Search Products")
 
-        top = tk.Frame(self, bg=BG_COLOR)
-        top.pack(fill="x", padx=20)
+        top = tk.Frame(
+            self,
+            bg=BG_COLOR
+        )
+        top.pack(
+            fill="x",
+            padx=20
+        )
 
-        self.search_entry = tk.Entry(top, width=50)
-        self.search_entry.pack(side="left", padx=10)
+        self.search_entry = tk.Entry(
+            top,
+            width=50
+        )
+
+        self.search_entry.pack(
+            side="left",
+            padx=10
+        )
 
         tk.Button(
             top,
@@ -201,15 +275,23 @@ class SearchPage(BasePage):
             command=self.search
         ).pack(side="left")
 
-        content = tk.Frame(self, bg=BG_COLOR)
-        content.pack(fill="both", expand=True)
+        content = tk.Frame(
+            self,
+            bg=BG_COLOR
+        )
 
-        self.results = tk.Text(
+        content.pack(
+            fill="both",
+            expand=True
+        )
+
+        self.products_list = tk.Listbox(
             content,
             bg=CARD_COLOR,
             fg="white"
         )
-        self.results.pack(
+
+        self.products_list.pack(
             side="left",
             fill="both",
             expand=True,
@@ -217,29 +299,72 @@ class SearchPage(BasePage):
             pady=10
         )
 
-        # Filters (placeholder for Version B)
-        filter_box = tk.Frame(content, bg="#374151", width=220)
-        filter_box.pack(side="right", fill="y", padx=10, pady=10)
+        filter_container = tk.Frame(
+            content,
+            bg="#374151",
+            width=320
+        )
+
+        filter_container.pack(
+            side="right",
+            fill="y",
+            padx=10,
+            pady=10
+        )
 
         tk.Label(
-            filter_box,
+            filter_container,
             text="Filters",
             bg="#374151",
             fg="white",
             font=("Arial", 14, "bold")
         ).pack(pady=10)
 
-        tk.Label(filter_box, text="Brand", bg="#374151", fg="white").pack()
-        tk.Entry(filter_box).pack(pady=5)
+        self.canvas = tk.Canvas(
+            filter_container,
+            bg="#374151",
+            highlightthickness=0
+        )
 
-        tk.Label(filter_box, text="Category", bg="#374151", fg="white").pack()
-        tk.Entry(filter_box).pack(pady=5)
+        self.scrollbar = tk.Scrollbar(
+            filter_container,
+            orient="vertical",
+            command=self.canvas.yview
+        )
 
-        tk.Label(filter_box, text="Min Price", bg="#374151", fg="white").pack()
-        tk.Entry(filter_box).pack(pady=5)
+        self.filter_frame = tk.Frame(
+            self.canvas,
+            bg="#374151"
+        )
 
-        tk.Label(filter_box, text="Max Price", bg="#374151", fg="white").pack()
-        tk.Entry(filter_box).pack(pady=5)
+        self.filter_frame.bind(
+            "<Configure>",
+            lambda e:
+            self.canvas.configure(
+                scrollregion=self.canvas.bbox("all")
+            )
+        )
+
+        self.canvas.create_window(
+            (0, 0),
+            window=self.filter_frame,
+            anchor="nw"
+        )
+
+        self.canvas.configure(
+            yscrollcommand=self.scrollbar.set
+        )
+
+        self.canvas.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
+
+        self.scrollbar.pack(
+            side="right",
+            fill="y"
+        )
 
         self.btn(
             "Back",
@@ -249,48 +374,274 @@ class SearchPage(BasePage):
     def search(self):
         query = self.search_entry.get().strip()
 
-        self.results.delete("1.0", tk.END)
+        if not query:
+            return
 
-        client = SiteClient(query=query)
-        products = client.find_products()
+        self.current_query = query
+        self.selected_filters.clear()
 
-        for name, pid in products.items():
-            self.results.insert(tk.END, f"{name}\nID: {pid}\n\n")
+        self.refresh_results()
+
+    def refresh_results(self):
+        try:
+            client = SiteClient(
+                query=self.current_query,
+                additional_params=self.selected_filters
+            )
+
+            data = client.get_data()
+
+            self.render_products(
+                data.get(
+                    "products",
+                    {}
+                )
+            )
+
+            self.render_filters(data)
+
+        except Exception as e:
+            messagebox.showerror(
+                "Error",
+                str(e)
+            )
+
+    def render_products(self, products):
+        self.products_list.delete(
+            0,
+            tk.END
+        )
+
+        for title, product_id in products.items():
+
+            self.products_list.insert(
+                tk.END,
+                f"{title}"
+            )
+
+            self.products_list.insert(
+                tk.END,
+                f"ID: {product_id}"
+            )
+
+            self.products_list.insert(
+                tk.END,
+                ""
+            )
+
+    def clear_filters(self):
+        for widget in self.filter_frame.winfo_children():
+            widget.destroy()
+
+    def render_filters(self, data):
+        self.clear_filters()
+
+        filters = data.get(
+            "filters",
+            {}
+        )
+
+        options = data.get(
+            "options",
+            {}
+        )
+
+        for filter_index, filter_data in filters.items():
+
+            filter_name = filter_data["name"]
+            filter_title = filter_data["title"]
+            filter_type = filter_data["type"]
+
+            tk.Label(
+                self.filter_frame,
+                text=filter_title,
+                bg="#374151",
+                fg="white",
+                font=("Arial", 10, "bold")
+            ).pack(
+                anchor="w",
+                padx=5,
+                pady=(10, 0)
+            )
+
+            if filter_type == "checkbox":
+
+                filter_options = options.get(
+                    filter_index,
+                    []
+                )
+
+                for option in filter_options[:20]:
+
+                    option_title = option.get(
+                        "title_fa",
+                        "Unknown"
+                    )
+
+                    option_id = option.get(
+                        "id"
+                    )
+
+                    tk.Button(
+                        self.filter_frame,
+                        text=option_title,
+                        width=25,
+                        anchor="w",
+                        command=lambda
+                        fn=filter_name,
+                        oid=option_id:
+                        self.apply_checkbox_filter(
+                            fn,
+                            oid
+                        )
+                    ).pack(
+                        anchor="w",
+                        padx=15,
+                        pady=1
+                    )
+
+            elif filter_type == "switch":
+
+                tk.Button(
+                    self.filter_frame,
+                    text="Enable",
+                    command=lambda
+                    fn=filter_name:
+                    self.apply_switch_filter(
+                        fn
+                    )
+                ).pack(
+                    anchor="w",
+                    padx=15,
+                    pady=2
+                )
+
+            elif filter_type == "slider":
+
+                tk.Label(
+                    self.filter_frame,
+                    text="Slider filter (not implemented)",
+                    bg="#374151",
+                    fg="orange"
+                ).pack(
+                    anchor="w",
+                    padx=15
+                )
+
+            elif filter_type == "nested_list":
+
+                tk.Label(
+                    self.filter_frame,
+                    text="Nested filter (not implemented)",
+                    bg="#374151",
+                    fg="orange"
+                ).pack(
+                    anchor="w",
+                    padx=15
+                )
+
+    def apply_checkbox_filter(
+        self,
+        filter_name,
+        option_id
+    ):
+        self.selected_filters.update(
+            SiteClient.unknown(
+                filter_name,
+                option_id
+            )
+        )
+
+        self.refresh_results()
+
+    def apply_switch_filter(
+        self,
+        filter_name
+    ):
+        self.selected_filters[
+            filter_name
+        ] = 1
+
+        self.refresh_results()
 
 
-# ---------------- EDIT ACCOUNT ----------------
 class EditAccountPage(BasePage):
     def __init__(self, parent, app):
         super().__init__(parent)
+
         self.app = app
 
         self.title("Edit Account")
 
-        user = app.current_user
-        data = app.storage._read()["users"].get(user, {})
+        tk.Label(
+            self,
+            text="Username",
+            bg=BG_COLOR,
+            fg="white"
+        ).pack()
 
-        # Username (auto-fill)
-        tk.Label(self, text="Username", bg=BG_COLOR, fg="white").pack()
-        self.username = tk.Entry(self, width=35)
-        self.username.insert(0, user if user else "")
-        self.username.pack(pady=5)
+        self.username = tk.Entry(
+            self,
+            width=35
+        )
 
-        # Gmail (auto-fill)
-        tk.Label(self, text="Gmail", bg=BG_COLOR, fg="white").pack()
-        self.gmail = tk.Entry(self, width=35)
-        self.gmail.insert(0, data.get("gmail", ""))
-        self.gmail.pack(pady=5)
+        self.username.pack(
+            pady=5
+        )
 
-        # Password (not auto-filled)
-        tk.Label(self, text="New Password", bg=BG_COLOR, fg="white").pack()
-        self.password = tk.Entry(self, width=35, show="*")
-        self.password.pack(pady=5)
+        tk.Label(
+            self,
+            text="Gmail",
+            bg=BG_COLOR,
+            fg="white"
+        ).pack()
 
-        self.btn("Update Account", self.update).pack(pady=10)
+        self.gmail = tk.Entry(
+            self,
+            width=35
+        )
 
-        self.btn("Back", lambda: app.show(MainPage)).pack(pady=5)
+        self.gmail.pack(
+            pady=5
+        )
 
-        self.btn("Logout", self.logout).pack(pady=5)
+        tk.Label(
+            self,
+            text="New Password",
+            bg=BG_COLOR,
+            fg="white"
+        ).pack()
+
+        self.password = tk.Entry(
+            self,
+            width=35,
+            show="*"
+        )
+
+        self.password.pack(
+            pady=5
+        )
+
+        self.btn(
+            "Update Account",
+            self.update
+        ).pack(
+            pady=10
+        )
+
+        self.btn(
+            "Back",
+            lambda: app.show(MainPage)
+        ).pack(
+            pady=5
+        )
+
+        self.btn(
+            "Logout",
+            self.logout
+        ).pack(
+            pady=5
+        )
 
         tk.Button(
             self,
@@ -300,35 +651,116 @@ class EditAccountPage(BasePage):
             fg="white",
             width=20,
             relief="flat"
-        ).pack(pady=5)
+        ).pack(
+            pady=5
+        )
+
+    def refresh_user_data(self):
+        self.username.delete(
+            0,
+            tk.END
+        )
+
+        self.gmail.delete(
+            0,
+            tk.END
+        )
+
+        self.password.delete(
+            0,
+            tk.END
+        )
+
+        if not self.app.current_user:
+            return
+
+        data = self.app.storage._read()
+
+        user_data = data["users"].get(
+            self.app.current_user,
+            {}
+        )
+
+        self.username.insert(
+            0,
+            self.app.current_user
+        )
+
+        self.gmail.insert(
+            0,
+            user_data.get(
+                "gmail",
+                ""
+            )
+        )
 
     def update(self):
         username = self.username.get().strip()
+
         gmail = self.gmail.get().strip()
+
         password = self.password.get().strip()
 
-        if not gmail.lower().endswith("@gmail.com"):
-            messagebox.showerror("Error", "Invalid Gmail")
+        if not gmail.lower().endswith(
+            "@gmail.com"
+        ):
+            messagebox.showerror(
+                "Error",
+                "Invalid Gmail"
+            )
             return
+
+        current_data = self.app.storage._read()
+
+        old_password = current_data[
+            "users"
+        ][
+            self.app.current_user
+        ][
+            "password"
+        ]
+
+        final_password = (
+            password
+            if password
+            else old_password
+        )
 
         ok, msg = self.app.storage.update_account(
             self.app.current_user,
             username,
             gmail,
-            password if password else self.app.storage._read()["users"][self.app.current_user]["password"]
+            final_password
         )
 
         if ok:
             self.app.current_user = username
-            messagebox.showinfo("Success", msg)
+
+            messagebox.showinfo(
+                "Success",
+                msg
+            )
+
         else:
-            messagebox.showerror("Error", msg)
+            messagebox.showerror(
+                "Error",
+                msg
+            )
 
     def logout(self):
         self.app.current_user = None
-        self.app.show(LoginPage)
+
+        self.app.show(
+            LoginPage
+        )
 
     def delete(self):
-        self.app.storage.delete_account(self.app.current_user)
+        self.app.storage.delete_account(
+            self.app.current_user
+        )
+
         self.app.current_user = None
-        self.app.show(LoginPage)
+
+        self.app.show(
+            LoginPage
+        )
