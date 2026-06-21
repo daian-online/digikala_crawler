@@ -117,12 +117,13 @@ class SiteClient:
         }
 
         return data
-
-    def unknown(self, filter_title, option_id):
-        additional_param = {
+    
+    @classmethod
+    def unknown(cls, filter_title, option_id):
+        additional_params = {
             f"{filter_title}[0]": option_id
         }
-        return additional_param
+        return additional_params
 
 if __name__ == "__main__":
     query = "پی اس فایو"
