@@ -381,6 +381,9 @@ class SearchPage(BasePage):
 
     def refresh_results(self):
         try:
+            print("Current filters:")
+            print(self.selected_filters)
+
             client = SiteClient(
                 query=self.current_query,
                 additional_params=self.selected_filters
@@ -388,16 +391,18 @@ class SearchPage(BasePage):
 
             data = client.get_data()
 
+            print("Products found:")
+            print(len(data.get("products", {})))
+
             self.render_products(
-                data.get(
-                    "products",
-                    {}
-                )
+                data.get("products", {})
             )
 
             self.render_filters(data)
 
         except Exception as e:
+            print(e)
+
             messagebox.showerror(
                 "Error",
                 str(e)
