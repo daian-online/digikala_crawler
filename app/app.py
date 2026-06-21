@@ -534,28 +534,53 @@ class SearchPage(BasePage):
                 )
 
             elif filter_type == "slider":
+                min_val = filter_data.get("min", 0)
+                max_val = filter_data.get("max", 0)
+
+                slider_row = tk.Frame(self.filter_frame, bg="#374151")
+                slider_row.pack(anchor="w", padx=15, pady=3)
 
                 tk.Label(
+                    slider_row, text=fix_persian("از:"), bg="#374151", fg="#9ca3af", width=4
+                ).pack(side="left")
+                min_entry = tk.Entry(slider_row, width=10)
+                min_entry.insert(0, str(min_val))
+                min_entry.pack(side="left", padx=2)
+
+                tk.Label(
+                    slider_row, text=fix_persian("تا:"), bg="#374151", fg="#9ca3af", width=4
+                ).pack(side="left")
+                max_entry = tk.Entry(slider_row, width=10)
+                max_entry.insert(0, str(max_val))
+                max_entry.pack(side="left", padx=2)
+
+                tk.Button(
                     self.filter_frame,
-                    text="Slider filter (not implemented)",
-                    bg="#374151",
-                    fg="orange"
-                ).pack(
-                    anchor="w",
-                    padx=15
-                )
+                    text=fix_persian("اعمال"),
+                    bg=BTN_COLOR,
+                    fg="white",
+                    relief="flat",
+                    cursor="hand2",
+                    command=lambda fn=filter_name, mn=min_entry, mx=max_entry: (
+                        self.apply_slider_filter(fn, mn.get(), mx.get())
+                    )
+                ).pack(anchor="w", padx=15, pady=2)
 
             elif filter_type == "nested_list":
-
-                tk.Label(
-                    self.filter_frame,
-                    text="Nested filter (not implemented)",
-                    bg="#374151",
-                    fg="orange"
-                ).pack(
-                    anchor="w",
-                    padx=15
-                )
+                items = filter_data.get("items", [])
+                for item in items[:20]:
+                    item_title = item.get("title_fa") or item.get("title", "")
+                    item_id = item.get("id")
+                    if item_title and item_id:
+                        tk.Button(
+                            self.filter_frame,
+                            text=fix_persian(item_title),
+                            width=25,
+                            anchor="w",
+                            command=lambda fn=filter_name, oid=item_id: (
+                                self.apply_checkbox_filter(fn, oid)
+                            )
+                        ).pack(anchor="w", padx=15, pady=1)
 
     def apply_checkbox_filter(
         self,
@@ -581,6 +606,15 @@ class SearchPage(BasePage):
         ] = 1
 
         self.refresh_results()
+
+    def apply_slider_filter(self, filter_name, min_val, max_val):
+        try:
+            self.selected_filters[f"{filter_name}[min]"] = int(min_val)
+            self.selected_filters[f"{filter_name}[max]"] = int(max_val)
+            self.refresh_results()
+        except ValueError:
+            from tkinter import messagebox
+            messagebox.showerror("Error", "Please enter valid numbers for the price range.")
 
     def remove_filters(self):
         self.selected_filters.clear()
