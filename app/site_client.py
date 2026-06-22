@@ -1,17 +1,22 @@
 import requests
 from fake_useragent import UserAgent
 
+from config_loader import ConfigLoader
 
 class SiteClient:
-    def __init__(self, query: str = "", page: int = 1, api_url: str = "https://api.digikala.com/v3/search/?",
-                 additional_params: dict = None):
-        self.api_url = api_url
+    def __init__(
+            self,
+            query: str = "",
+            page: int = 1,
+            additional_params: dict = None
+    ):
         self.page = page
         self.columns_per_page = 1
         self.query = query
         self.ua = UserAgent()
         self.user_agent = self.ua.random
         self.additional_params = additional_params
+        self.config = ConfigLoader("../config/config.yml").load()
         self.json_data = self.call_api()
 
     def call_api(self):
@@ -31,8 +36,9 @@ class SiteClient:
             "Accept-Language": "fa-IR,fa;q=0.9"
         }
 
+        api_url = self.config["digikala_api"]["api_url"]
         response = requests.get(
-            self.api_url,
+            api_url,
             params=params,
             headers=headers,
             timeout=30
