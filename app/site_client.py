@@ -1,7 +1,24 @@
+import logging
+import os
+
 import requests
 from fake_useragent import UserAgent
 
 from config_loader import ConfigLoader
+
+os.makedirs("../logs", exist_ok=True)
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+    handlers=[
+        logging.FileHandler("../logs/site_client.log", encoding="utf-8"),
+        logging.StreamHandler()
+    ]
+)
+
+logger = logging.getLogger("site_client")
 
 
 class SiteClient:
@@ -46,6 +63,10 @@ class SiteClient:
         self.user_agent = UserAgent().random
         self.additional_params = additional_params
         self.config = ConfigLoader("../config/config.yml").load()
+        logger.debug(
+            "SiteClient initialized — query: '%s', page: %d, additional_params: %s",
+            query, page, additional_params
+        )
         self.json_data = self.call_api()
 
     def call_api(self):
@@ -78,6 +99,8 @@ class SiteClient:
         }
 
         api_url = self.config["digikala_api"]["api_url"]
+        logger.info("Calling API — url: %s, params: %s", api_url, params)
+
         response = requests.get(
             api_url,
             params=params,
@@ -86,6 +109,7 @@ class SiteClient:
         )
 
         response.raise_for_status()
+        logger.info("API response received — status: %d", response.status_code)
         return response.json()
 
     def find_products(self) -> dict:
@@ -104,6 +128,7 @@ class SiteClient:
             {"Samsung Galaxy S21": 12345, "Apple iPhone 13": 67890}
         """
         if not self.json_data:
+            logger.warning("find_products called but json_data is empty.")
             return {}
 
         try:
@@ -116,9 +141,11 @@ class SiteClient:
                     title_fa = product["data"].get("title_fa")
                     if title_fa and product_id:
                         products.update({title_fa: product_id})
+
+            logger.info("find_products — found %d products.", len(products))
             return products
         except (KeyError, TypeError) as e:
-            print(f"Error parsing products: {e}")
+            logger.error("Error parsing products: %s", e, exc_info=True)
             return {}
 
     def find_filters_title_id_type(self) -> dict:
@@ -142,6 +169,7 @@ class SiteClient:
             }
         """
         if not self.json_data:
+            logger.warning("find_filters_title_id_type called but json_data is empty.")
             return {}
 
         try:
@@ -166,9 +194,11 @@ class SiteClient:
                         entry["items"] = value.get("items", [])
                     filters.update({str(filters_count): entry})
                     filters_count += 1
+
+            logger.info("find_filters_title_id_type — found %d filters.", filters_count)
             return filters
         except (KeyError, TypeError) as e:
-            print(f"Error parsing filter: {e}")
+            logger.error("Error parsing filters: %s", e, exc_info=True)
             return {}
 
     def find_filters_option(self) -> dict:
@@ -191,6 +221,7 @@ class SiteClient:
             }
         """
         if not self.json_data:
+            logger.warning("find_filters_option called but json_data is empty.")
             return {}
 
         try:
@@ -212,10 +243,11 @@ class SiteClient:
 
                 filters_count += 1
 
+            logger.info("find_filters_option — found options for %d filters.", len(filters_option))
             return filters_option
 
         except (KeyError, TypeError) as e:
-            print(f"Error parsing filter options: {e}")
+            logger.error("Error parsing filter options: %s", e, exc_info=True)
             return {}
 
     def get_data(self):
@@ -231,6 +263,7 @@ class SiteClient:
                 - "options": filter options from find_filters_option()
                 - "products": products from find_products()
         """
+        logger.debug("get_data called — aggregating products, filters, and options.")
         products = self.find_products()
         filters_info = self.find_filters_title_id_type()
         filters_options = self.find_filters_option()
@@ -241,6 +274,10 @@ class SiteClient:
             "products": products
         }
 
+        logger.info(
+            "get_data complete — products: %d, filters: %d, option groups: %d",
+            len(products), len(filters_info), len(filters_options)
+        )
         return data
 
     @classmethod
@@ -261,6 +298,7 @@ class SiteClient:
         Example:
             SiteClient.unknown("brand", "samsung") -> {"brand[0]": "samsung"}
         """
+        logger.debug("Building filter param — filter_title: %s, option_id: %s", filter_title, option_id)
         additional_params = {
             f"{filter_title}[0]": option_id
         }
@@ -269,13 +307,16 @@ class SiteClient:
 
 if __name__ == "__main__":
     query = "پی اس فایو"
+    logger.info("Running SiteClient as main — query: '%s'", query)
+
     site_client = SiteClient(query=query, page=1)
     data = site_client.get_data()
 
     filter_title = data["filters"]["0"]["name"]
     option_id = data["options"]["0"][3]["id"]
+    logger.debug("Selected filter: '%s', option_id: %s", filter_title, option_id)
 
     additional_param = site_client.unknown(filter_title, option_id)
     site_client = SiteClient(query=query, page=1, additional_params=additional_param)
     data = site_client.get_data()
-
+    logger.info("Final data fetched successfully.")
