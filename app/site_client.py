@@ -13,8 +13,7 @@ class SiteClient:
         self.page = page
         self.columns_per_page = 1
         self.query = query
-        self.ua = UserAgent()
-        self.user_agent = self.ua.random
+        self.user_agent = UserAgent().random
         self.additional_params = additional_params
         self.config = ConfigLoader("../config/config.yml").load()
         self.json_data = self.call_api()
