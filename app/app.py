@@ -354,21 +354,19 @@ class SearchPage(BasePage):
         for i, (title, info) in enumerate(products.items(), start=1):
             product_id, price = info if isinstance(info, list) and len(info) == 2 else (None, None)
 
-            # ── Product title row ──────────────────────────────────────
             self.products_list.insert(tk.END, f"  {i}.  {fix_persian(title)}")
             self.products_list.itemconfig(tk.END, fg="#f3f4f6")
 
-            # ── Price row ──────────────────────────────────────────────
             if price:
                 formatted_price = f"{price:,}"
-                price_text = f"       💰  {fix_persian(formatted_price)} تومان"
+                toman = fix_persian("تومان")
+                price_text = f"       💰  {formatted_price} {toman}"
                 self.products_list.insert(tk.END, price_text)
                 self.products_list.itemconfig(tk.END, fg="#34d399")   # green
             else:
-                self.products_list.insert(tk.END, "       قیمت نامشخص")
+                self.products_list.insert(tk.END, f"       {fix_persian('قیمت نامشخص')}")
                 self.products_list.itemconfig(tk.END, fg="#6b7280")   # grey
 
-            # ── Separator ──────────────────────────────────────────────
             self.products_list.insert(tk.END, "  " + "─" * 72)
             self.products_list.itemconfig(tk.END, fg="#374151")
 
