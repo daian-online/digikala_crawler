@@ -236,14 +236,28 @@ class SearchPage(BasePage):
         content = tk.Frame(self, bg=BG_COLOR)
         content.pack(fill="both", expand=True)
 
+        # Product list with scrollbar
+        list_frame = tk.Frame(content, bg=BG_COLOR)
+        list_frame.pack(side="left", fill="both", expand=True, padx=10, pady=10)
+
+        list_scrollbar = tk.Scrollbar(list_frame, orient="vertical")
+        list_scrollbar.pack(side="right", fill="y")
+
         self.products_list = tk.Listbox(
-            content,
+            list_frame,
             bg=CARD_COLOR,
             fg="white",
             font=("Arial", 10),
-            width=100
+            width=100,
+            yscrollcommand=list_scrollbar.set,
+            selectmode=tk.SINGLE,
+            activestyle="none",
+            selectbackground="#2563eb",
+            borderwidth=0,
+            highlightthickness=0,
         )
-        self.products_list.pack(side="left", fill="both", expand=True, padx=10, pady=10)
+        self.products_list.pack(side="left", fill="both", expand=True)
+        list_scrollbar.config(command=self.products_list.yview)
 
         filter_container = tk.Frame(content, bg="#374151", width=320)
         filter_container.pack(side="right", fill="y")
@@ -331,9 +345,34 @@ class SearchPage(BasePage):
 
     def render_products(self, products):
         self.products_list.delete(0, tk.END)
-        for i, title in enumerate(products.keys(), start=1):
-            self.products_list.insert(tk.END, f"{i} - {fix_persian(title)}")
-        self.logger.debug("Rendered %d products in the list.", len(products))
+
+        if not products:
+            self.products_list.insert(tk.END, "  No products found.")
+            self.products_list.itemconfig(tk.END, fg="#6b7280")
+            return
+
+        for i, (title, info) in enumerate(products.items(), start=1):
+            product_id, price = info if isinstance(info, list) and len(info) == 2 else (None, None)
+
+            # ── Product title row ──────────────────────────────────────
+            self.products_list.insert(tk.END, f"  {i}.  {fix_persian(title)}")
+            self.products_list.itemconfig(tk.END, fg="#f3f4f6")
+
+            # ── Price row ──────────────────────────────────────────────
+            if price:
+                formatted_price = f"{price:,}"
+                price_text = f"       💰  {fix_persian(formatted_price)} تومان"
+                self.products_list.insert(tk.END, price_text)
+                self.products_list.itemconfig(tk.END, fg="#34d399")   # green
+            else:
+                self.products_list.insert(tk.END, "       قیمت نامشخص")
+                self.products_list.itemconfig(tk.END, fg="#6b7280")   # grey
+
+            # ── Separator ──────────────────────────────────────────────
+            self.products_list.insert(tk.END, "  " + "─" * 72)
+            self.products_list.itemconfig(tk.END, fg="#374151")
+
+        self.logger.debug("Rendered %d products with prices in the list.", len(products))
 
     def clear_filters(self):
         for widget in self.filter_frame.winfo_children():
