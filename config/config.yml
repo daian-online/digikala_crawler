@@ -2,4 +2,5 @@ digikala_api:
   api_url: "https://api.digikala.com/v3/search/?"
 
 data:
+  data_folder: "../data/"
   data_file: "../data/data.json"
