@@ -2,5 +2,4 @@
 .venv/
 data/
 app/__pycache__/
-data/
 logs/
