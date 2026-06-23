@@ -139,8 +139,9 @@ class SiteClient:
                 if product.get("type") == "product" or "id" in product.get("data", {}):
                     product_id = product["data"].get("id")
                     title_fa = product["data"].get("title_fa")
-                    if title_fa and product_id:
-                        products.update({title_fa: product_id})
+                    product_price = product["data"]["default_variant"]["price"]["selling_price"] // 10
+                    if title_fa and product_id and product_price:
+                        products.update({title_fa: [product_id, product_price]})
 
             logger.info("find_products — found %d products.", len(products))
             return products
