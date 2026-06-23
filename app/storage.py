@@ -7,8 +7,9 @@ from config_loader import ConfigLoader
 class UserStorage:
     def __init__(self):
         self.config = ConfigLoader("../config/config.yml").load()
+        os.makedirs(self.config["data"]["data_folder"], exist_ok=True)
         self.data_file = self.config["data"]["data_file"]
-        os.makedirs("data", exist_ok=True)
+
 
         if not os.path.exists(self.data_file):
             with open(self.data_file, "w", encoding="utf-8") as f:
