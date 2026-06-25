@@ -580,27 +580,39 @@ class SearchPage(tk.Frame):
         self._render_color_palettes(data)
 
     def _render_color_palettes(self, data):
-        """
-        Read color_palettes from the raw API response cached on SiteClient
-        and render colour swatches in the filter panel.
-        """
         color_options = data.get("color_palettes", [])
         if not color_options:
             return
 
-        self._filter_section_header("رنگ")  # "Color" in Persian
+        self.logger.debug("Rendering %d color palette options", len(color_options))
+        self._filter_section_header("رنگ")
+
+        HEX_KEYS = ("hex_color", "hex", "color", "background_color", "code")
 
         row = None
+        rendered = 0
         for idx, option in enumerate(color_options):
-            hex_color = option.get("hex_color") or option.get("color") or option.get("hex", "")
-            title_fa  = option.get("title_fa", "") or option.get("title", "")
             option_id = option.get("id")
-
-            if not hex_color or not option_id:
+            if not option_id:
                 continue
 
-            # Two swatches per row
-            if idx % 2 == 0:
+            hex_color = ""
+            for key in HEX_KEYS:
+                val = option.get(key, "")
+                if val and isinstance(val, str) and val.strip():
+                    hex_color = val.strip()
+                    if not hex_color.startswith("#"):
+                        hex_color = "#" + hex_color
+                    break
+
+            title_fa = option.get("title_fa", "") or option.get("title", "") or ""
+
+            self.logger.debug(
+                "Color option #%d — id: %s, hex: %s, title: %s, all_keys: %s",
+                idx, option_id, hex_color, title_fa, list(option.keys())
+            )
+
+            if rendered % 2 == 0:
                 row = tk.Frame(self.filter_frame, bg=SURFACE)
                 row.pack(fill="x", padx=10, pady=2)
 
@@ -610,24 +622,35 @@ class SearchPage(tk.Frame):
             circle = tk.Canvas(swatch_frame, width=22, height=22, bg=SURFACE,
                                 highlightthickness=0)
             circle.pack(side="left")
-            circle.create_oval(2, 2, 20, 20, fill=hex_color, outline=BORDER)
 
-            label = tk.Label(swatch_frame, text=fix_persian(title_fa),
+            draw_color = hex_color if hex_color else "#888888"
+            try:
+                circle.create_oval(2, 2, 20, 20, fill=draw_color, outline=BORDER)
+            except tk.TclError:
+                draw_color = "#888888"
+                circle.create_oval(2, 2, 20, 20, fill=draw_color, outline=BORDER)
+
+            display_text = fix_persian(title_fa) if title_fa else str(option_id)
+            label = tk.Label(swatch_frame, text=display_text,
                              bg=SURFACE, fg=TEXT_MUTED, font=FONT_SMALL,
                              cursor="hand2", width=9, anchor="w")
             label.pack(side="left", padx=(2, 6))
 
             def _apply(oid=option_id):
-                self.apply_checkbox_filter("color_palettes", oid)
+                self.logger.info("Color palette selected — id: %s", oid)
+                self.selected_filters.update(SiteClient.unknown("color_palettes", oid))
+                self.refresh_results()
 
             circle.bind("<Button-1>", lambda e, fn=_apply: fn())
             label.bind("<Button-1>", lambda e, fn=_apply: fn())
 
-            def _hover_on(e, c=circle, hx=hex_color):
+            final_color = draw_color
+
+            def _hover_on(e, c=circle, hx=final_color):
                 c.delete("all")
                 c.create_oval(1, 1, 21, 21, fill=hx, outline=ACCENT2, width=2)
 
-            def _hover_off(e, c=circle, hx=hex_color):
+            def _hover_off(e, c=circle, hx=final_color):
                 c.delete("all")
                 c.create_oval(2, 2, 20, 20, fill=hx, outline=BORDER)
 
@@ -635,6 +658,8 @@ class SearchPage(tk.Frame):
             circle.bind("<Leave>", _hover_off)
             label.bind("<Enter>", _hover_on)
             label.bind("<Leave>", _hover_off)
+
+            rendered += 1
 
     # ── Filter helpers ──
 
@@ -812,8 +837,6 @@ class EditAccountPage(tk.Frame):
 
 
 # ── SiteClient patch: expose color_palettes in get_data ──────────────────
-# We monkey-patch SiteClient.get_data so that color_palettes are returned
-# without touching site_client.py.
 
 _original_get_data = SiteClient.get_data
 
@@ -824,18 +847,18 @@ def _patched_get_data(self):
             self.json_data["data"]["widgets"][0]["data"]
             ["filters"]["color_palettes"]["options"]
         )
-        # Keep only dicts that have a hex color key
-        cleaned = [
-            opt for opt in color_options
-            if isinstance(opt, dict) and (
-                opt.get("hex_color") or opt.get("color") or opt.get("hex")
-            )
-        ]
+        # Log raw keys of first option so we can confirm hex field name
+        if color_options:
+            logger.debug("color_palettes first option keys: %s", list(color_options[0].keys()))
+            logger.debug("color_palettes first option: %s", color_options[0])
+
+        # Accept any option dict that has an id — don't filter on hex presence
+        cleaned = [opt for opt in color_options if isinstance(opt, dict) and opt.get("id")]
         result["color_palettes"] = cleaned
         logger.info("color_palettes — found %d colour options.", len(cleaned))
-    except (KeyError, TypeError, IndexError):
+    except (KeyError, TypeError, IndexError) as e:
         result["color_palettes"] = []
-        logger.debug("color_palettes key not found in API response.")
+        logger.debug("color_palettes not in API response: %s", e)
     return result
 
 SiteClient.get_data = _patched_get_data
