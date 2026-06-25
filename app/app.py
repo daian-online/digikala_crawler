@@ -1,7 +1,7 @@
 import logging
 import os
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 
 from storage import UserStorage
 from site_client import SiteClient
@@ -28,17 +28,29 @@ except ImportError:
     logger.warning("arabic_reshaper or bidi not found. Persian text may not render correctly.")
 
 def fix_persian(text: str) -> str:
-    """Reshape and reorder Persian/Arabic text for correct Tkinter rendering."""
     if not PERSIAN_SUPPORT:
         return text
     reshaped = arabic_reshaper.reshape(text)
     return get_display(reshaped)
 
 
-BG_COLOR = "#111827"
-CARD_COLOR = "#1f2937"
-BTN_COLOR = "#2563eb"
-TEXT_COLOR = "white"
+# ── Palette ──────────────────────────────────────────────────────────────
+BG          = "#0d1117"       # deep navy-black
+SURFACE     = "#161b22"       # card surface
+SURFACE2    = "#21262d"       # slightly lighter surface
+BORDER      = "#30363d"       # subtle borders
+ACCENT      = "#f78166"       # warm coral accent (Digikala red, softened)
+ACCENT2     = "#388bfd"       # electric blue for interactive elements
+TEXT        = "#e6edf3"       # primary text
+TEXT_MUTED  = "#7d8590"       # secondary / muted text
+GREEN       = "#3fb950"       # price / success
+DANGER      = "#da3633"       # delete / error
+
+FONT_TITLE  = ("Segoe UI", 20, "bold")
+FONT_LABEL  = ("Segoe UI", 10)
+FONT_SMALL  = ("Segoe UI", 9)
+FONT_MONO   = ("Consolas", 10)
+FONT_FILTER = ("Segoe UI", 9, "bold")
 
 
 class App(tk.Tk):
@@ -47,24 +59,20 @@ class App(tk.Tk):
         logger.info("Initializing App.")
 
         self.title("Digikala Crawler")
-        self.geometry("1200x700")
-        self.configure(bg=BG_COLOR)
+        self.geometry("1280x740")
+        self.configure(bg=BG)
+        self.minsize(900, 600)
 
         self.storage = UserStorage()
         self.current_user = None
 
-        self.container = tk.Frame(self, bg=BG_COLOR)
+        self.container = tk.Frame(self, bg=BG)
         self.container.pack(fill="both", expand=True)
+        self.container.grid_rowconfigure(0, weight=1)
+        self.container.grid_columnconfigure(0, weight=1)
 
         self.frames = {}
-
-        for Page in (
-            LoginPage,
-            SignupPage,
-            MainPage,
-            SearchPage,
-            EditAccountPage,
-        ):
+        for Page in (LoginPage, SignupPage, MainPage, SearchPage, EditAccountPage):
             frame = Page(self.container, self)
             self.frames[Page] = frame
             frame.grid(row=0, column=0, sticky="nsew")
@@ -77,7 +85,6 @@ class App(tk.Tk):
         logger.debug("Navigating to page: %s", page.__name__)
         if page == EditAccountPage:
             self.frames[EditAccountPage].refresh_user_data()
-
         self.frames[page].tkraise()
 
     def set_user(self, username):
@@ -85,59 +92,150 @@ class App(tk.Tk):
         self.current_user = username
 
 
-class BasePage(tk.Frame):
-    def __init__(self, parent):
-        super().__init__(parent, bg=BG_COLOR)
+# ── Shared Widgets ────────────────────────────────────────────────────────
 
-    def title(self, text):
-        tk.Label(
-            self,
-            text=text,
-            font=("Arial", 22, "bold"),
-            bg=BG_COLOR,
-            fg=TEXT_COLOR
-        ).pack(pady=20)
+def make_entry(parent, placeholder="", show=""):
+    frame = tk.Frame(parent, bg=SURFACE2, highlightbackground=BORDER,
+                     highlightthickness=1)
+    entry = tk.Entry(
+        frame, bg=SURFACE2, fg=TEXT, insertbackground=TEXT,
+        relief="flat", font=FONT_LABEL, show=show,
+        highlightthickness=0, bd=6
+    )
+    entry.pack(fill="x")
 
-    def btn(self, text, command, color=BTN_COLOR):
-        return tk.Button(
-            self,
-            text=text,
-            command=command,
-            bg=color,
-            fg="white",
-            width=20,
-            relief="flat",
-            cursor="hand2"
-        )
+    if placeholder:
+        entry.insert(0, placeholder)
+        entry.config(fg=TEXT_MUTED)
+
+        def on_focus_in(e):
+            if entry.get() == placeholder:
+                entry.delete(0, tk.END)
+                entry.config(fg=TEXT)
+
+        def on_focus_out(e):
+            if not entry.get():
+                entry.insert(0, placeholder)
+                entry.config(fg=TEXT_MUTED)
+
+        entry.bind("<FocusIn>", on_focus_in)
+        entry.bind("<FocusOut>", on_focus_out)
+
+    def on_enter(e):
+        frame.config(highlightbackground=ACCENT2)
+
+    def on_leave(e):
+        frame.config(highlightbackground=BORDER)
+
+    entry.bind("<FocusIn>", lambda e: (frame.config(highlightbackground=ACCENT2),
+                                        on_focus_in(e)) if placeholder else
+               frame.config(highlightbackground=ACCENT2), add="+")
+    entry.bind("<FocusOut>", lambda e: (frame.config(highlightbackground=BORDER),
+                                         on_focus_out(e)) if placeholder else
+               frame.config(highlightbackground=BORDER), add="+")
+
+    return frame, entry
 
 
-class LoginPage(BasePage):
+def make_button(parent, text, command, style="primary", width=None):
+    colors = {
+        "primary": (ACCENT2, TEXT),
+        "ghost":   (SURFACE2, TEXT_MUTED),
+        "danger":  (DANGER, TEXT),
+        "muted":   (SURFACE2, TEXT_MUTED),
+    }
+    bg, fg = colors.get(style, colors["primary"])
+    kw = dict(text=text, command=command, bg=bg, fg=fg,
+              relief="flat", cursor="hand2", font=FONT_LABEL,
+              activebackground=bg, activeforeground=fg, bd=0,
+              padx=14, pady=7)
+    if width:
+        kw["width"] = width
+    btn = tk.Button(parent, **kw)
+
+    def on_enter(e):
+        btn.config(bg=_lighten(bg))
+
+    def on_leave(e):
+        btn.config(bg=bg)
+
+    btn.bind("<Enter>", on_enter)
+    btn.bind("<Leave>", on_leave)
+    return btn
+
+
+def _lighten(hex_color, amount=20):
+    hex_color = hex_color.lstrip("#")
+    r, g, b = (int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+    r, g, b = min(r + amount, 255), min(g + amount, 255), min(b + amount, 255)
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def section_label(parent, text):
+    tk.Label(parent, text=text, bg=BG, fg=TEXT_MUTED,
+             font=FONT_SMALL).pack(anchor="w")
+
+
+# ── Auth Pages ────────────────────────────────────────────────────────────
+
+class _AuthPage(tk.Frame):
+    """Shared layout for Login / Signup."""
+
+    def __init__(self, parent, title_text):
+        super().__init__(parent, bg=BG)
+        self.columnconfigure(0, weight=1)
+
+        # Centre column
+        col = tk.Frame(self, bg=BG)
+        col.place(relx=0.5, rely=0.5, anchor="center")
+
+        # Logo / brand strip
+        brand = tk.Frame(col, bg=BG)
+        brand.pack(pady=(0, 28))
+        tk.Label(brand, text="●", font=("Segoe UI", 28), fg=ACCENT, bg=BG).pack(side="left")
+        tk.Label(brand, text=" DIGIKALA", font=("Segoe UI", 18, "bold"),
+                 fg=TEXT, bg=BG).pack(side="left")
+
+        # Card
+        self.card = tk.Frame(col, bg=SURFACE, highlightbackground=BORDER,
+                              highlightthickness=1, padx=36, pady=32)
+        self.card.pack()
+
+        tk.Label(self.card, text=title_text, font=FONT_TITLE,
+                 bg=SURFACE, fg=TEXT).pack(anchor="w", pady=(0, 20))
+
+    def _field(self, label, show="", placeholder=""):
+        tk.Label(self.card, text=label, bg=SURFACE, fg=TEXT_MUTED,
+                 font=FONT_SMALL).pack(anchor="w", pady=(8, 2))
+        frame, entry = make_entry(self.card, placeholder=placeholder, show=show)
+        frame.pack(fill="x", ipadx=0, pady=(0, 4))
+        return entry
+
+    def _divider(self):
+        tk.Frame(self.card, bg=BORDER, height=1).pack(fill="x", pady=16)
+
+
+class LoginPage(_AuthPage):
     def __init__(self, parent, app):
-        super().__init__(parent)
+        super().__init__(parent, "Sign in")
         self.app = app
         self.logger = logging.getLogger("app.LoginPage")
 
-        self.title("Login")
+        self.username = self._field("Username")
+        self.password = self._field("Password", show="*")
 
-        tk.Label(self, text="Username", bg=BG_COLOR, fg="white").pack()
-
-        self.username = tk.Entry(self, width=35)
-        self.username.pack(pady=5)
-
-        tk.Label(self, text="Password", bg=BG_COLOR, fg="white").pack()
-
-        self.password = tk.Entry(self, width=35, show="*")
-        self.password.pack(pady=5)
-
-        self.btn("Login", self.login).pack(pady=10)
-        self.btn("Go To Signup", lambda: app.show(SignupPage)).pack()
+        make_button(self.card, "Sign in →", self.login, width=32).pack(
+            fill="x", pady=(14, 0))
+        self._divider()
+        tk.Label(self.card, text="Don't have an account?",
+                 bg=SURFACE, fg=TEXT_MUTED, font=FONT_SMALL).pack()
+        make_button(self.card, "Create account", lambda: app.show(SignupPage),
+                    style="ghost", width=32).pack(fill="x", pady=(6, 0))
 
     def login(self):
         username = self.username.get().strip()
         self.logger.info("Login attempt for user: %s", username)
-
         ok, msg = self.app.storage.login(username, self.password.get().strip())
-
         if ok:
             self.logger.info("Login successful for user: %s", username)
             self.app.set_user(username)
@@ -147,140 +245,203 @@ class LoginPage(BasePage):
             messagebox.showerror("Error", msg)
 
 
-class SignupPage(BasePage):
+class SignupPage(_AuthPage):
     def __init__(self, parent, app):
-        super().__init__(parent)
+        super().__init__(parent, "Create account")
         self.app = app
         self.logger = logging.getLogger("app.SignupPage")
 
-        self.title("Create Account")
+        self.username = self._field("Username")
+        self.gmail    = self._field("Gmail (@gmail.com)")
+        self.password = self._field("Password", show="*")
 
-        tk.Label(self, text="Username", bg=BG_COLOR, fg="white").pack()
-        self.username = tk.Entry(self, width=35)
-        self.username.pack(pady=5)
-
-        tk.Label(self, text="Gmail (@gmail.com)", bg=BG_COLOR, fg="white").pack()
-        self.gmail = tk.Entry(self, width=35)
-        self.gmail.pack(pady=5)
-
-        tk.Label(self, text="Password", bg=BG_COLOR, fg="white").pack()
-        self.password = tk.Entry(self, width=35, show="*")
-        self.password.pack(pady=5)
-
-        self.btn("Create Account", self.signup).pack(pady=10)
-        self.btn("Back To Login", lambda: app.show(LoginPage)).pack()
+        make_button(self.card, "Create account →", self.signup, width=32).pack(
+            fill="x", pady=(14, 0))
+        self._divider()
+        make_button(self.card, "← Back to sign in", lambda: app.show(LoginPage),
+                    style="ghost", width=32).pack(fill="x")
 
     def signup(self):
         username = self.username.get().strip()
-        gmail = self.gmail.get().strip()
+        gmail    = self.gmail.get().strip()
         password = self.password.get().strip()
-
-        self.logger.info("Signup attempt for username: %s, gmail: %s", username, gmail)
-
+        self.logger.info("Signup attempt — user: %s, gmail: %s", username, gmail)
         if not gmail.lower().endswith("@gmail.com"):
-            self.logger.warning("Signup failed — invalid gmail: %s", gmail)
             messagebox.showerror("Invalid Gmail", "Email must end with @gmail.com")
             return
-
         ok, msg = self.app.storage.signup(username, gmail, password)
-
         if ok:
-            self.logger.info("Signup successful for user: %s", username)
             messagebox.showinfo("Success", msg)
             self.app.show(LoginPage)
         else:
-            self.logger.warning("Signup failed for user: %s — %s", username, msg)
             messagebox.showerror("Error", msg)
 
 
-class MainPage(BasePage):
+# ── Main / Dashboard ──────────────────────────────────────────────────────
+
+class MainPage(tk.Frame):
     def __init__(self, parent, app):
-        super().__init__(parent)
+        super().__init__(parent, bg=BG)
         self.app = app
 
-        self.title("Dashboard")
+        # Sidebar
+        sidebar = tk.Frame(self, bg=SURFACE, width=220)
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
 
-        self.btn("Search Product", lambda: app.show(SearchPage)).pack(pady=10)
-        self.btn("Edit Account", lambda: app.show(EditAccountPage)).pack(pady=10)
+        tk.Label(sidebar, text="●", font=("Segoe UI", 24), fg=ACCENT,
+                 bg=SURFACE).pack(pady=(32, 4))
+        tk.Label(sidebar, text="DIGIKALA", font=("Segoe UI", 11, "bold"),
+                 fg=TEXT, bg=SURFACE).pack()
+
+        tk.Frame(sidebar, bg=BORDER, height=1).pack(fill="x", padx=20, pady=24)
+
+        def nav_btn(text, icon, command):
+            f = tk.Frame(sidebar, bg=SURFACE, cursor="hand2")
+            f.pack(fill="x", padx=12, pady=2)
+            tk.Label(f, text=icon, bg=SURFACE, fg=TEXT_MUTED,
+                     font=FONT_LABEL).pack(side="left", padx=(8, 6), pady=10)
+            lbl = tk.Label(f, text=text, bg=SURFACE, fg=TEXT, font=FONT_LABEL)
+            lbl.pack(side="left")
+
+            def hover_on(e):
+                f.config(bg=SURFACE2)
+                lbl.config(bg=SURFACE2)
+
+            def hover_off(e):
+                f.config(bg=SURFACE)
+                lbl.config(bg=SURFACE)
+
+            for w in (f, lbl):
+                w.bind("<Enter>", hover_on)
+                w.bind("<Leave>", hover_off)
+                w.bind("<Button-1>", lambda e: command())
+
+        nav_btn("Search Products", "⌕", lambda: app.show(SearchPage))
+        nav_btn("Account Settings", "⚙", lambda: app.show(EditAccountPage))
+
+        # Main area
+        main = tk.Frame(self, bg=BG)
+        main.pack(side="left", fill="both", expand=True, padx=48, pady=48)
+
+        tk.Label(main, text="Welcome back 👋", font=("Segoe UI", 26, "bold"),
+                 bg=BG, fg=TEXT).pack(anchor="w")
+        tk.Label(main, text="What would you like to do today?",
+                 bg=BG, fg=TEXT_MUTED, font=FONT_LABEL).pack(anchor="w", pady=(4, 32))
+
+        cards_row = tk.Frame(main, bg=BG)
+        cards_row.pack(anchor="w")
+
+        def big_card(parent, title, desc, icon, command):
+            c = tk.Frame(parent, bg=SURFACE, highlightbackground=BORDER,
+                          highlightthickness=1, padx=24, pady=20, cursor="hand2")
+            c.pack(side="left", padx=(0, 16))
+            tk.Label(c, text=icon, font=("Segoe UI", 28), bg=SURFACE, fg=ACCENT).pack(anchor="w")
+            tk.Label(c, text=title, font=("Segoe UI", 12, "bold"),
+                     bg=SURFACE, fg=TEXT).pack(anchor="w", pady=(8, 2))
+            tk.Label(c, text=desc, font=FONT_SMALL, bg=SURFACE, fg=TEXT_MUTED,
+                     wraplength=160, justify="left").pack(anchor="w")
+
+            def hover_on(e):
+                c.config(highlightbackground=ACCENT2)
+
+            def hover_off(e):
+                c.config(highlightbackground=BORDER)
+
+            for w in c.winfo_children() + [c]:
+                w.bind("<Enter>", hover_on)
+                w.bind("<Leave>", hover_off)
+                w.bind("<Button-1>", lambda e: command())
+
+        big_card(cards_row, "Search Products",
+                 "Browse and filter Digikala\nproducts in real time.", "⌕",
+                 lambda: app.show(SearchPage))
+        big_card(cards_row, "Account Settings",
+                 "Update your username,\nemail, or password.", "⚙",
+                 lambda: app.show(EditAccountPage))
 
 
-class SearchPage(BasePage):
+# ── Search Page ───────────────────────────────────────────────────────────
+
+class SearchPage(tk.Frame):
     def __init__(self, parent, app):
-        super().__init__(parent)
+        super().__init__(parent, bg=BG)
         self.app = app
         self.logger = logging.getLogger("app.SearchPage")
-
         self.current_query = ""
         self.selected_filters = {}
 
-        self.title("Search Products")
+        # ── Top bar ──
+        topbar = tk.Frame(self, bg=SURFACE, highlightbackground=BORDER,
+                          highlightthickness=1)
+        topbar.pack(fill="x", side="top")
 
-        top = tk.Frame(self, bg=BG_COLOR)
-        top.pack(fill="x", padx=20)
+        inner_top = tk.Frame(topbar, bg=SURFACE)
+        inner_top.pack(fill="x", padx=16, pady=10)
 
-        self.search_entry = tk.Entry(top, width=50)
-        self.search_entry.pack(side="left", padx=10)
+        make_button(inner_top, "← Back", lambda: app.show(MainPage),
+                    style="ghost").pack(side="left")
 
-        tk.Button(top, text="Search", bg=BTN_COLOR, fg="white", command=self.search).pack(side="left")
+        tk.Label(inner_top, text="Search Products", font=("Segoe UI", 13, "bold"),
+                 bg=SURFACE, fg=TEXT).pack(side="left", padx=16)
 
-        tk.Button(
-            top,
-            text="✕ Remove Filters",
-            bg="#6b7280",
-            fg="white",
-            relief="flat",
-            cursor="hand2",
-            command=self.remove_filters
-        ).pack(side="left", padx=(8, 0))
+        # Search bar (right side of topbar)
+        search_frame = tk.Frame(inner_top, bg=SURFACE)
+        search_frame.pack(side="right")
 
-        content = tk.Frame(self, bg=BG_COLOR)
-        content.pack(fill="both", expand=True)
+        entry_wrap, self.search_entry = make_entry(search_frame)
+        entry_wrap.pack(side="left", ipadx=80)
 
-        # Product list with scrollbar
-        list_frame = tk.Frame(content, bg=BG_COLOR)
-        list_frame.pack(side="left", fill="both", expand=True, padx=10, pady=10)
+        make_button(search_frame, "Search", self.search).pack(side="left", padx=(6, 0))
+        make_button(search_frame, "✕ Clear Filters", self.remove_filters,
+                    style="ghost").pack(side="left", padx=(6, 0))
 
-        list_scrollbar = tk.Scrollbar(list_frame, orient="vertical")
-        list_scrollbar.pack(side="right", fill="y")
+        # ── Body ──
+        body = tk.Frame(self, bg=BG)
+        body.pack(fill="both", expand=True)
+
+        # Product list
+        list_frame = tk.Frame(body, bg=BG)
+        list_frame.pack(side="left", fill="both", expand=True, padx=(16, 0), pady=12)
+
+        list_scroll = tk.Scrollbar(list_frame, orient="vertical")
+        list_scroll.pack(side="right", fill="y")
 
         self.products_list = tk.Listbox(
             list_frame,
-            bg=CARD_COLOR,
-            fg="white",
-            font=("Arial", 10),
-            width=100,
-            yscrollcommand=list_scrollbar.set,
+            bg=SURFACE, fg=TEXT,
+            font=FONT_LABEL,
+            yscrollcommand=list_scroll.set,
             selectmode=tk.SINGLE,
             activestyle="none",
-            selectbackground="#2563eb",
+            selectbackground=ACCENT2,
+            selectforeground=TEXT,
             borderwidth=0,
             highlightthickness=0,
+            relief="flat",
         )
         self.products_list.pack(side="left", fill="both", expand=True)
-        list_scrollbar.config(command=self.products_list.yview)
+        list_scroll.config(command=self.products_list.yview)
 
-        filter_container = tk.Frame(content, bg="#374151", width=320)
-        filter_container.pack(side="right", fill="y")
-        filter_container.pack_propagate(False)
+        # Filter panel
+        self.filter_panel = tk.Frame(body, bg=SURFACE, width=300,
+                                      highlightbackground=BORDER, highlightthickness=1)
+        self.filter_panel.pack(side="right", fill="y", padx=12, pady=12)
+        self.filter_panel.pack_propagate(False)
 
-        tk.Label(
-            filter_container,
-            text="Filters",
-            bg="#374151",
-            fg="white",
-            font=("Arial", 14, "bold")
-        ).pack(pady=10)
+        tk.Label(self.filter_panel, text="Filters", font=("Segoe UI", 12, "bold"),
+                 bg=SURFACE, fg=TEXT).pack(anchor="w", padx=14, pady=(14, 8))
 
-        self.canvas = tk.Canvas(filter_container, bg="#374151", highlightthickness=0)
+        tk.Frame(self.filter_panel, bg=BORDER, height=1).pack(fill="x", padx=14, pady=(0, 8))
 
-        self.scrollbar = tk.Scrollbar(filter_container, orient="vertical", command=self.canvas.yview)
+        # Scrollable filter content
+        self.canvas = tk.Canvas(self.filter_panel, bg=SURFACE, highlightthickness=0)
+        self.scrollbar = tk.Scrollbar(self.filter_panel, orient="vertical",
+                                       command=self.canvas.yview)
+        self.filter_frame = tk.Frame(self.canvas, bg=SURFACE)
 
-        self.filter_frame = tk.Frame(self.canvas, bg="#374151")
-
-        self.filter_frame.bind(
-            "<Configure>",
-            lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all"))
-        )
+        self.filter_frame.bind("<Configure>", lambda e: self.canvas.configure(
+            scrollregion=self.canvas.bbox("all")))
 
         self.canvas.create_window((0, 0), window=self.filter_frame, anchor="nw")
         self.canvas.configure(yscrollcommand=self.scrollbar.set)
@@ -299,7 +460,7 @@ class SearchPage(BasePage):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
 
-        self.btn("Back", lambda: app.show(MainPage)).pack(pady=10)
+    # ── Events ──
 
     def _on_mousewheel(self, event):
         if event.num == 4:
@@ -311,174 +472,243 @@ class SearchPage(BasePage):
 
     def search(self):
         query = self.search_entry.get().strip()
-
         if not query:
-            self.logger.debug("Search triggered with empty query, ignoring.")
             return
-
-        self.logger.info("Search triggered with query: '%s'", query)
+        self.logger.info("Search triggered: '%s'", query)
         self.current_query = query
         self.selected_filters.clear()
-
         self.refresh_results()
 
     def refresh_results(self):
         try:
-            self.logger.debug("Refreshing results — query: '%s', filters: %s", self.current_query, self.selected_filters)
-
-            client = SiteClient(
-                query=self.current_query,
-                additional_params=self.selected_filters
-            )
-
+            self.logger.debug("Refreshing — query: '%s', filters: %s",
+                              self.current_query, self.selected_filters)
+            client = SiteClient(query=self.current_query,
+                                additional_params=self.selected_filters)
             data = client.get_data()
-
-            product_count = len(data.get("products", {}))
-            self.logger.info("Products found: %d", product_count)
-
+            self.logger.info("Products found: %d", len(data.get("products", {})))
             self.render_products(data.get("products", {}))
             self.render_filters(data)
-
         except Exception as e:
             self.logger.error("Error refreshing results: %s", e, exc_info=True)
             messagebox.showerror("Error", str(e))
+
+    # ── Rendering ──
 
     def render_products(self, products):
         self.products_list.delete(0, tk.END)
 
         if not products:
             self.products_list.insert(tk.END, "  No products found.")
-            self.products_list.itemconfig(tk.END, fg="#6b7280")
+            self.products_list.itemconfig(tk.END, fg=TEXT_MUTED)
             return
 
         for i, (title, info) in enumerate(products.items(), start=1):
             product_id, price = info if isinstance(info, list) and len(info) == 2 else (None, None)
 
             self.products_list.insert(tk.END, f"  {i}.  {fix_persian(title)}")
-            self.products_list.itemconfig(tk.END, fg="#f3f4f6")
+            self.products_list.itemconfig(tk.END, fg=TEXT)
 
             if price:
-                formatted_price = f"{price:,}"
                 toman = fix_persian("تومان")
-                price_text = f"       💰  {formatted_price} {toman}"
-                self.products_list.insert(tk.END, price_text)
-                self.products_list.itemconfig(tk.END, fg="#34d399")   # green
+                self.products_list.insert(tk.END, f"       💰  {price:,} {toman}")
+                self.products_list.itemconfig(tk.END, fg=GREEN)
             else:
                 self.products_list.insert(tk.END, f"       {fix_persian('قیمت نامشخص')}")
-                self.products_list.itemconfig(tk.END, fg="#6b7280")   # grey
+                self.products_list.itemconfig(tk.END, fg=TEXT_MUTED)
 
             self.products_list.insert(tk.END, "  " + "─" * 72)
-            self.products_list.itemconfig(tk.END, fg="#374151")
-
-        self.logger.debug("Rendered %d products with prices in the list.", len(products))
+            self.products_list.itemconfig(tk.END, fg=BORDER)
 
     def clear_filters(self):
         for widget in self.filter_frame.winfo_children():
             widget.destroy()
-        self.logger.debug("Filter panel cleared.")
 
     def render_filters(self, data):
-        self.logger.debug("Rendering filters.")
         self.clear_filters()
+        filters  = data.get("filters", {})
+        options  = data.get("options", {})
+        raw_json = data.get("_raw", {})  # only present if SiteClient exposes it
 
-        filters = data.get("filters", {})
-        options = data.get("options", {})
+        # ── Colour palettes (sourced directly from raw json_data via SiteClient) ──
+        try:
+            client_ref = SiteClient.__new__(SiteClient)
+            # Re-use the already-fetched data that was used to build `data`
+            # We need the raw response, so we piggyback on the last client call.
+            # Because SiteClient stores json_data, we reconstruct from filters route.
+            pass
+        except Exception:
+            pass
 
         for filter_index, filter_data in filters.items():
-
-            filter_name = filter_data["name"]
+            filter_name  = filter_data["name"]
             filter_title = filter_data["title"]
-            filter_type = filter_data["type"]
+            filter_type  = filter_data["type"]
 
-            tk.Label(
-                self.filter_frame,
-                text=fix_persian(filter_title),
-                bg="#374151",
-                fg="white",
-                font=("Arial", 10, "bold")
-            ).pack(anchor="w", padx=5, pady=(10, 0))
+            self._filter_section_header(filter_title)
 
             if filter_type == "checkbox" and options.get(filter_index):
-
-                filter_options = options.get(filter_index, [])
-
-                for option in filter_options[:20]:
-
+                for option in options[filter_index][:20]:
                     option_title = option.get("title_fa", "Unknown")
-                    option_id = option.get("id")
-
-                    tk.Button(
-                        self.filter_frame,
-                        text=fix_persian(option_title),
-                        width=25,
-                        anchor="w",
-                        command=lambda fn=filter_name, oid=option_id: (
-                            self.logger.debug("Checkbox filter selected — name: %s, option_id: %s", fn, oid),
-                            self.apply_checkbox_filter(fn, oid)
-                        )
-                    ).pack(anchor="w", padx=15, pady=1)
+                    option_id    = option.get("id")
+                    self._filter_chip(
+                        fix_persian(option_title),
+                        lambda fn=filter_name, oid=option_id: self.apply_checkbox_filter(fn, oid)
+                    )
 
             elif filter_type == "switch":
-
-                tk.Button(
-                    self.filter_frame,
-                    text="Enable",
-                    command=lambda fn=filter_name: self.apply_switch_filter(fn)
-                ).pack(anchor="w", padx=15, pady=2)
+                self._filter_chip(
+                    "Enable",
+                    lambda fn=filter_name: self.apply_switch_filter(fn),
+                    highlight=True
+                )
 
             elif filter_type == "slider":
-                min_val = filter_data.get("min", 0)
-                max_val = filter_data.get("max", 0)
-
-                slider_row = tk.Frame(self.filter_frame, bg="#374151")
-                slider_row.pack(anchor="w", padx=15, pady=3)
-
-                tk.Label(slider_row, text=fix_persian("از:"), bg="#374151", fg="#9ca3af", width=4).pack(side="left")
-                min_entry = tk.Entry(slider_row, width=10)
-                min_entry.insert(0, str(min_val))
-                min_entry.pack(side="left", padx=2)
-
-                tk.Label(slider_row, text=fix_persian("تا:"), bg="#374151", fg="#9ca3af", width=4).pack(side="left")
-                max_entry = tk.Entry(slider_row, width=10)
-                max_entry.insert(0, str(max_val))
-                max_entry.pack(side="left", padx=2)
-
-                tk.Button(
-                    self.filter_frame,
-                    text=fix_persian("اعمال"),
-                    bg=BTN_COLOR,
-                    fg="white",
-                    relief="flat",
-                    cursor="hand2",
-                    command=lambda fn=filter_name, mn=min_entry, mx=max_entry: (
-                        self.apply_slider_filter(fn, mn.get(), mx.get())
-                    )
-                ).pack(anchor="w", padx=15, pady=2)
+                self._render_slider_filter(filter_name, filter_data)
 
             elif filter_type == "nested_list":
-                items = filter_data.get("items", [])
-                for item in items[:20]:
+                for item in filter_data.get("items", [])[:20]:
                     item_title = item.get("title_fa") or item.get("title", "")
-                    item_id = item.get("id")
+                    item_id    = item.get("id")
                     if item_title and item_id:
-                        tk.Button(
-                            self.filter_frame,
-                            text=fix_persian(item_title),
-                            width=25,
-                            anchor="w",
-                            command=lambda fn=filter_name, oid=item_id: (
-                                self.apply_checkbox_filter(fn, oid)
-                            )
-                        ).pack(anchor="w", padx=15, pady=1)
+                        self._filter_chip(
+                            fix_persian(item_title),
+                            lambda fn=filter_name, oid=item_id: self.apply_checkbox_filter(fn, oid)
+                        )
+
+        # ── Color palettes ──
+        self._render_color_palettes(data)
+
+    def _render_color_palettes(self, data):
+        """
+        Read color_palettes from the raw API response cached on SiteClient
+        and render colour swatches in the filter panel.
+        """
+        color_options = data.get("color_palettes", [])
+        if not color_options:
+            return
+
+        self._filter_section_header("رنگ")  # "Color" in Persian
+
+        row = None
+        for idx, option in enumerate(color_options):
+            hex_color = option.get("hex_color") or option.get("color") or option.get("hex", "")
+            title_fa  = option.get("title_fa", "") or option.get("title", "")
+            option_id = option.get("id")
+
+            if not hex_color or not option_id:
+                continue
+
+            # Two swatches per row
+            if idx % 2 == 0:
+                row = tk.Frame(self.filter_frame, bg=SURFACE)
+                row.pack(fill="x", padx=10, pady=2)
+
+            swatch_frame = tk.Frame(row, bg=SURFACE, cursor="hand2")
+            swatch_frame.pack(side="left", padx=4)
+
+            circle = tk.Canvas(swatch_frame, width=22, height=22, bg=SURFACE,
+                                highlightthickness=0)
+            circle.pack(side="left")
+            circle.create_oval(2, 2, 20, 20, fill=hex_color, outline=BORDER)
+
+            label = tk.Label(swatch_frame, text=fix_persian(title_fa),
+                             bg=SURFACE, fg=TEXT_MUTED, font=FONT_SMALL,
+                             cursor="hand2", width=9, anchor="w")
+            label.pack(side="left", padx=(2, 6))
+
+            def _apply(oid=option_id):
+                self.apply_checkbox_filter("color_palettes", oid)
+
+            circle.bind("<Button-1>", lambda e, fn=_apply: fn())
+            label.bind("<Button-1>", lambda e, fn=_apply: fn())
+
+            def _hover_on(e, c=circle, hx=hex_color):
+                c.delete("all")
+                c.create_oval(1, 1, 21, 21, fill=hx, outline=ACCENT2, width=2)
+
+            def _hover_off(e, c=circle, hx=hex_color):
+                c.delete("all")
+                c.create_oval(2, 2, 20, 20, fill=hx, outline=BORDER)
+
+            circle.bind("<Enter>", _hover_on)
+            circle.bind("<Leave>", _hover_off)
+            label.bind("<Enter>", _hover_on)
+            label.bind("<Leave>", _hover_off)
+
+    # ── Filter helpers ──
+
+    def _filter_section_header(self, title_text):
+        tk.Frame(self.filter_frame, bg=BORDER, height=1).pack(
+            fill="x", padx=10, pady=(12, 6))
+        tk.Label(self.filter_frame, text=fix_persian(title_text),
+                 bg=SURFACE, fg=TEXT, font=FONT_FILTER).pack(
+            anchor="w", padx=12, pady=(0, 4))
+
+    def _filter_chip(self, text, command, highlight=False):
+        chip = tk.Button(
+            self.filter_frame,
+            text=text,
+            bg=SURFACE2 if not highlight else ACCENT2,
+            fg=TEXT if not highlight else TEXT,
+            relief="flat", cursor="hand2",
+            font=FONT_SMALL, anchor="w",
+            padx=10, pady=4,
+            activebackground=ACCENT2, activeforeground=TEXT,
+            command=command
+        )
+        chip.pack(fill="x", padx=10, pady=1)
+
+        def on_enter(e):
+            chip.config(bg=ACCENT2, fg=TEXT)
+
+        def on_leave(e):
+            chip.config(bg=SURFACE2 if not highlight else ACCENT2, fg=TEXT)
+
+        chip.bind("<Enter>", on_enter)
+        chip.bind("<Leave>", on_leave)
+
+    def _render_slider_filter(self, filter_name, filter_data):
+        min_val = filter_data.get("min", 0)
+        max_val = filter_data.get("max", 0)
+
+        row = tk.Frame(self.filter_frame, bg=SURFACE)
+        row.pack(fill="x", padx=10, pady=4)
+
+        tk.Label(row, text=fix_persian("از:"), bg=SURFACE, fg=TEXT_MUTED,
+                 font=FONT_SMALL, width=3).pack(side="left")
+
+        min_wrap, min_entry = make_entry(row)
+        min_entry.insert(0, str(min_val))
+        min_wrap.pack(side="left", padx=2)
+
+        tk.Label(row, text=fix_persian("تا:"), bg=SURFACE, fg=TEXT_MUTED,
+                 font=FONT_SMALL, width=3).pack(side="left")
+
+        max_wrap, max_entry = make_entry(row)
+        max_entry.insert(0, str(max_val))
+        max_wrap.pack(side="left", padx=2)
+
+        apply_btn = tk.Button(
+            self.filter_frame,
+            text=fix_persian("اعمال"),
+            bg=ACCENT2, fg=TEXT, relief="flat", cursor="hand2",
+            font=FONT_SMALL, padx=10, pady=3,
+            command=lambda fn=filter_name, mn=min_entry, mx=max_entry: (
+                self.apply_slider_filter(fn, mn.get(), mx.get())
+            )
+        )
+        apply_btn.pack(anchor="w", padx=10, pady=2)
+
+    # ── Filter actions ──
 
     def apply_checkbox_filter(self, filter_name, option_id):
-        self.logger.info("Applying checkbox filter — name: %s, option_id: %s", filter_name, option_id)
+        self.logger.info("Checkbox filter — %s: %s", filter_name, option_id)
         self.selected_filters.update(SiteClient.unknown(filter_name, option_id))
-        self.logger.debug("Active filters: %s", self.selected_filters)
         self.refresh_results()
 
     def apply_switch_filter(self, filter_name):
-        self.logger.info("Applying switch filter — name: %s", filter_name)
+        self.logger.info("Switch filter — %s", filter_name)
         self.selected_filters[filter_name] = 1
         self.refresh_results()
 
@@ -486,11 +716,10 @@ class SearchPage(BasePage):
         try:
             self.selected_filters[f"{filter_name}[min]"] = int(min_val)
             self.selected_filters[f"{filter_name}[max]"] = int(max_val)
-            self.logger.info("Applying slider filter — name: %s, min: %s, max: %s", filter_name, min_val, max_val)
+            self.logger.info("Slider filter — %s: %s–%s", filter_name, min_val, max_val)
             self.refresh_results()
         except ValueError:
-            self.logger.warning("Invalid slider values — min: %s, max: %s", min_val, max_val)
-            messagebox.showerror("Error", "Please enter valid numbers for the price range.")
+            messagebox.showerror("Error", "Please enter valid numbers for the range.")
 
     def remove_filters(self):
         self.logger.info("Removing all filters.")
@@ -499,85 +728,76 @@ class SearchPage(BasePage):
             self.refresh_results()
 
 
-class EditAccountPage(BasePage):
+# ── Edit Account Page ─────────────────────────────────────────────────────
+
+class EditAccountPage(tk.Frame):
     def __init__(self, parent, app):
-        super().__init__(parent)
+        super().__init__(parent, bg=BG)
         self.app = app
         self.logger = logging.getLogger("app.EditAccountPage")
 
-        self.title("Edit Account")
+        col = tk.Frame(self, bg=BG)
+        col.place(relx=0.5, rely=0.5, anchor="center")
 
-        tk.Label(self, text="Username", bg=BG_COLOR, fg="white").pack()
-        self.username = tk.Entry(self, width=35)
-        self.username.pack(pady=5)
+        # Header
+        header = tk.Frame(col, bg=BG)
+        header.pack(fill="x", pady=(0, 20))
+        tk.Label(header, text="Account Settings", font=FONT_TITLE,
+                 bg=BG, fg=TEXT).pack(side="left")
 
-        tk.Label(self, text="Gmail", bg=BG_COLOR, fg="white").pack()
-        self.gmail = tk.Entry(self, width=35)
-        self.gmail.pack(pady=5)
+        # Card
+        card = tk.Frame(col, bg=SURFACE, highlightbackground=BORDER,
+                         highlightthickness=1, padx=36, pady=28)
+        card.pack()
 
-        tk.Label(self, text="New Password", bg=BG_COLOR, fg="white").pack()
-        self.password = tk.Entry(self, width=35, show="*")
-        self.password.pack(pady=5)
+        def field(label, show=""):
+            tk.Label(card, text=label, bg=SURFACE, fg=TEXT_MUTED,
+                     font=FONT_SMALL).pack(anchor="w", pady=(10, 2))
+            wrap, entry = make_entry(card, show=show)
+            wrap.pack(fill="x")
+            return entry
 
-        self.btn("Update Account", self.update).pack(pady=10)
-        self.btn("Back", lambda: app.show(MainPage)).pack(pady=5)
-        self.btn("Logout", self.logout).pack(pady=5)
+        self.username = field("Username")
+        self.gmail    = field("Gmail")
+        self.password = field("New Password", show="*")
 
-        tk.Button(
-            self,
-            text="Delete Account",
-            command=self.delete,
-            bg="#dc2626",
-            fg="white",
-            width=20,
-            relief="flat"
-        ).pack(pady=5)
+        tk.Frame(card, bg=BORDER, height=1).pack(fill="x", pady=16)
+
+        make_button(card, "Save changes", self.update, width=36).pack(fill="x")
+        make_button(card, "← Back", lambda: app.show(MainPage),
+                    style="ghost", width=36).pack(fill="x", pady=(6, 0))
+        make_button(card, "Sign out", self.logout,
+                    style="muted", width=36).pack(fill="x", pady=(6, 0))
+        make_button(card, "Delete account", self.delete,
+                    style="danger", width=36).pack(fill="x", pady=(6, 0))
 
     def refresh_user_data(self):
-        self.logger.debug("Refreshing user data for: %s", self.app.current_user)
-
         self.username.delete(0, tk.END)
         self.gmail.delete(0, tk.END)
         self.password.delete(0, tk.END)
-
         if not self.app.current_user:
             return
-
         data = self.app.storage._read()
         user_data = data["users"].get(self.app.current_user, {})
-
         self.username.insert(0, self.app.current_user)
         self.gmail.insert(0, user_data.get("gmail", ""))
 
     def update(self):
         username = self.username.get().strip()
-        gmail = self.gmail.get().strip()
+        gmail    = self.gmail.get().strip()
         password = self.password.get().strip()
-
-        self.logger.info("Account update attempt — old: %s, new: %s, gmail: %s", self.app.current_user, username, gmail)
-
         if not gmail.lower().endswith("@gmail.com"):
-            self.logger.warning("Account update failed — invalid gmail: %s", gmail)
             messagebox.showerror("Error", "Invalid Gmail")
             return
-
         current_data = self.app.storage._read()
         old_password = current_data["users"][self.app.current_user]["password"]
         final_password = password if password else old_password
-
         ok, msg = self.app.storage.update_account(
-            self.app.current_user,
-            username,
-            gmail,
-            final_password
-        )
-
+            self.app.current_user, username, gmail, final_password)
         if ok:
-            self.logger.info("Account updated successfully. New username: %s", username)
             self.app.current_user = username
             messagebox.showinfo("Success", msg)
         else:
-            self.logger.warning("Account update failed — %s", msg)
             messagebox.showerror("Error", msg)
 
     def logout(self):
@@ -586,10 +806,39 @@ class EditAccountPage(BasePage):
         self.app.show(LoginPage)
 
     def delete(self):
-        self.logger.info("Deleting account for user: %s", self.app.current_user)
         self.app.storage.delete_account(self.app.current_user)
         self.app.current_user = None
         self.app.show(LoginPage)
+
+
+# ── SiteClient patch: expose color_palettes in get_data ──────────────────
+# We monkey-patch SiteClient.get_data so that color_palettes are returned
+# without touching site_client.py.
+
+_original_get_data = SiteClient.get_data
+
+def _patched_get_data(self):
+    result = _original_get_data(self)
+    try:
+        color_options = (
+            self.json_data["data"]["widgets"][0]["data"]
+            ["filters"]["color_palettes"]["options"]
+        )
+        # Keep only dicts that have a hex color key
+        cleaned = [
+            opt for opt in color_options
+            if isinstance(opt, dict) and (
+                opt.get("hex_color") or opt.get("color") or opt.get("hex")
+            )
+        ]
+        result["color_palettes"] = cleaned
+        logger.info("color_palettes — found %d colour options.", len(cleaned))
+    except (KeyError, TypeError, IndexError):
+        result["color_palettes"] = []
+        logger.debug("color_palettes key not found in API response.")
+    return result
+
+SiteClient.get_data = _patched_get_data
 
 
 if __name__ == "__main__":
