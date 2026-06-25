@@ -93,11 +93,21 @@ class SiteClient:
             params["q"] = self.query
 
         headers = {
-            "User-Agent": self.user_agent,
-            "Accept": "application/json",
-            "Accept-Language": "fa-IR,fa;q=0.9"
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Alt-Used": "api.digikala.com",
+            "Connection": "keep-alive",
+            "Host": "api.digikala.com",
+            "Priority": "u=0, i",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "TE": "trailers",
+            "Upgrade-Insecure-Requests": "1",
+            "User-Agent": self.user_agent#"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0"
         }
-
         api_url = self.config["digikala_api"]["api_url"]
         logger.info("Calling API — url: %s, params: %s", api_url, params)
 
