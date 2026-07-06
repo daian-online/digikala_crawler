@@ -44,7 +44,7 @@ class SiteClient:
 
     def __init__(
             self,
-            query: str = "",
+            query: str = "نتیبمنست",
             page: int = 1,
             additional_params: dict = None
     ):
@@ -93,32 +93,40 @@ class SiteClient:
             params["q"] = self.query
 
         headers = {
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept": "application/json, text/plain, */*",
             "Accept-Encoding": "gzip, deflate, br, zstd",
             "Accept-Language": "en-US,en;q=0.9",
             "Alt-Used": "api.digikala.com",
             "Connection": "keep-alive",
+            "Cookie": "_sp_id.13cb=8ecbefb7-fe05-44ee-b5b9-06cf85bb16f4.1781603252.13.1783251644.1783155141.abdfc281-9e03-4042-a791-f78aa5c52438.a7c82b8d-d4d7-4aed-aa82-f64c62bb5958.93d417e7-aa7d-45fd-96f3-db17d592267d.1783250921748.34; ab_test_experiments=%5B%22229ea1a233356b114984cf9fa2ecd3ff%22%2C%224905b18f64695e6dbfd739d20a4ae2c0%22%2C%22f0fd80107233fa604679779d7e121710%22%2C%2237136fdc21e0b782211ccac8c2d7be63%22%5D; tracker_glob_new=fLfrNNt; _ga_QQKVTD5TG8=GS2.1.s1783250927$o15$g1$t1783251641$j60$l0$h0; _ga=GA1.1.2109261605…4736369cf9c545bb9445979edacba05023f8169f2ac72e609f5d81ee500058f8c642b947; TS01b6ea4d=0181654207ed22910e2b2102d376cece69840d29c2db2fa3d9ba085d2728b694c46080719013d0f72ce5f0bbe1bd77b90b99d7e723ec5ef3d8e57b413dbbb48608076016f8b746602bc2cf8f745cd60db39463757fa1b5078989716a34bd9c21ad540817874ffe082466b852f3301a3738506b6c89; TS01c77ebf=01023105914e9ffe01aee637f60b6daf8fefb0a6d72cc943d89235e4896a57d2ffb832725841aae41cd8b1b3041b27888dbdec0a2c143beeafa43e4719ee06163c3a3b760c; tracker_session=4JP8fHo; _sp_ses.13cb=*",
             "Host": "api.digikala.com",
-            "Priority": "u=0, i",
-            "Sec-Fetch-Dest": "document",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "none",
-            "Sec-Fetch-User": "?1",
+            "Origin": "https://www.digikala.com",
+            "Referer": "https://www.digikala.com/",
+            "Sec-Fetch-Dest": "empty",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Site": "same-site",
             "TE": "trailers",
-            "Upgrade-Insecure-Requests": "1",
-            "User-Agent": self.user_agent#"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0"
+            "User-Agent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
+            "X-Web-Client": "desktop",
+            "X-Web-Client-Id": "web",
+            "X-Web-Optimize-Response": "1",
         }
+        headers["Cookie"] = headers["Cookie"].replace("…", "")
         api_url = self.config["digikala_api"]["api_url"]
         logger.info("Calling API — url: %s, params: %s", api_url, params)
 
         response = requests.get(
-            api_url,
+            url=api_url,
             params=params,
             headers=headers,
             timeout=30
         )
-
         response.raise_for_status()
+
+        if not response.json():
+            logger.info("API response received there is no response: %d", response.json())
+            return None
+
         logger.info("API response received — status: %d", response.status_code)
         return response.json()
 
@@ -317,7 +325,7 @@ class SiteClient:
 
 
 if __name__ == "__main__":
-    query = "پی اس فایو"
+    query = "ps5"
     logger.info("Running SiteClient as main — query: '%s'", query)
 
     site_client = SiteClient(query=query, page=1)
