@@ -510,8 +510,8 @@ class SearchPage(tk.Frame):
             self.products_list.itemconfig(tk.END, fg=TEXT)
 
             if price:
-                toman = fix_persian("تومان")
-                self.products_list.insert(tk.END, f"       💰  {price:,} {toman}")
+                rial = fix_persian("تومان")
+                self.products_list.insert(tk.END, f"       💰  {price:,} {rial}")
                 self.products_list.itemconfig(tk.END, fg=GREEN)
             else:
                 self.products_list.insert(tk.END, f"       {fix_persian('قیمت نامشخص')}")
