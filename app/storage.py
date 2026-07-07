@@ -32,8 +32,13 @@ class UserStorage:
             return False, "Username already exists"
         elif " " in username or " " in gmail or " " in password:
             return False, "Data cannot contain spaces"
-        elif gmail in data["users"]:
-            return False, "Gmail already exists"
+
+        users = data["users"]
+        for user in users:
+            if not gmail in users[user]["gmail"]:
+                continue
+            else:
+                return False, "Gmail already exists"
 
         data["users"][username] = {
             "gmail": gmail,
