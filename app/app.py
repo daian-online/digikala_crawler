@@ -188,7 +188,7 @@ class _AuthPage(tk.Frame):
         super().__init__(parent, bg=BG)
         self.columnconfigure(0, weight=1)
 
-        # Centre column
+        # Center column
         col = tk.Frame(self, bg=BG)
         col.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -463,6 +463,23 @@ class SearchPage(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
 
+        # "SEARCHING" overlay — centered over the whole page, hidden by default
+        self.searching_label = tk.Label(
+            self, text="SEARCHING",
+            font=("Segoe UI", 18, "bold"),
+            bg=BG, fg=ACCENT
+        )
+
+    # ── Searching overlay ──
+
+    def show_searching(self):
+        self.searching_label.place(relx=0.5, rely=0.5, anchor="center")
+        self.searching_label.lift()
+        self.update_idletasks()
+
+    def hide_searching(self):
+        self.searching_label.place_forget()
+
     # ── Events ──
 
     def _on_mousewheel(self, event):
@@ -483,6 +500,7 @@ class SearchPage(tk.Frame):
         self.refresh_results()
 
     def refresh_results(self):
+        self.show_searching()
         try:
             self.logger.debug("Refreshing — query: '%s', filters: %s",
                               self.current_query, self.selected_filters)
@@ -495,6 +513,8 @@ class SearchPage(tk.Frame):
         except Exception as e:
             self.logger.error("Error refreshing results: %s", e, exc_info=True)
             messagebox.showerror("Error", str(e))
+        finally:
+            self.hide_searching()
 
     # ── Rendering ──
 
