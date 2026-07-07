@@ -5,18 +5,21 @@ from tkinter import messagebox, ttk
 
 from storage import UserStorage
 from site_client import SiteClient
+from config_loader import ConfigLoader
 
-os.makedirs("../logs/", exist_ok=True)
+config = ConfigLoader("../config/config.yml").load()
+
+os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
 logging.basicConfig(
     level=logging.DEBUG,
     handlers=[
-        logging.FileHandler("../logs/app.log", encoding="utf-8"),
+        logging.FileHandler(config["log"]["log_file"], encoding="utf-8"),
         logging.StreamHandler()
     ]
 )
 
-logger = logging.getLogger("app")
+logger = logging.getLogger(config["log"]["log_file"])
 
 try:
     import arabic_reshaper
