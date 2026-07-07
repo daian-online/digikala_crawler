@@ -139,14 +139,16 @@ class SiteClient:
 
         Iterates over the widgets in the response and collects entries that
         have a type of "product" or contain an "id" field. Maps each product's
-        Persian title to its ID.
+        Persian title to a list of [product_id, price, image_url].
 
         Returns:
-            dict: A dictionary mapping product Persian title (str) to product ID.
+            dict: A dictionary mapping product Persian title (str) to
+                  [product_id, price, image_url]. image_url may be None if
+                  the API response didn't include one.
                   Returns an empty dict if no data is available or parsing fails.
 
         Example:
-            {"Samsung Galaxy S21": 12345, "Apple iPhone 13": 67890}
+            {"Samsung Galaxy S21": [12345, 45000000, "https://.../img.jpg"]}
         """
         if not self.json_data:
             logger.warning("find_products called but json_data is empty.")
@@ -156,13 +158,19 @@ class SiteClient:
             data = self.json_data["data"]["widgets"][0]["data"]["widgets"]
             products = {}
 
-            for product in data:
+            for index, product in enumerate(data):
                 if product.get("type") == "product" or "id" in product.get("data", {}):
                     product_id = product["data"].get("id")
                     title_fa = product["data"].get("title_fa")
                     product_price = product["data"]["default_variant"]["price"]["selling_price"] // 10
+
+                    try:
+                        image_url = product["data"]["images"]["main"]["url"][0]
+                    except (KeyError, IndexError, TypeError):
+                        image_url = None
+
                     if title_fa and product_id and product_price:
-                        products.update({title_fa: [product_id, product_price]})
+                        products[title_fa] = [product_id, product_price, image_url]
 
             logger.info("find_products — found %d products.", len(products))
             return products
@@ -272,24 +280,6 @@ class SiteClient:
             logger.error("Error parsing filter options: %s", e, exc_info=True)
             return {}
 
-    def find_products_image(self):
-        if not self.json_data:
-            logger.warning("find_products_image called but json_data is empty.")
-            return {}
-
-        products = self.json_data["data"]["widgets"][0]["data"]["widgets"]
-        result = dict()
-        
-        for index, product in enumerate(products):
-            image_url = product["data"]["images"]["main"]["url"][0]
-            result.update({
-                index: image_url
-            })
-
-        if result:
-            return result
-        return {}
-
     def get_data(self):
         """
         Aggregate all parsed data into a single dictionary.
@@ -311,7 +301,7 @@ class SiteClient:
         data = {
             "filters": filters_info,
             "options": filters_options,
-            "products": products
+            "products": products,
         }
 
         logger.info(
