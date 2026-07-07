@@ -272,6 +272,24 @@ class SiteClient:
             logger.error("Error parsing filter options: %s", e, exc_info=True)
             return {}
 
+    def find_products_image(self):
+        if not self.json_data:
+            logger.warning("find_products_image called but json_data is empty.")
+            return {}
+
+        products = self.json_data["data"]["widgets"][0]["data"]["widgets"]
+        result = dict()
+        
+        for index, product in enumerate(products):
+            image_url = product["data"]["images"]["main"]["url"][0]
+            result.update({
+                index: image_url
+            })
+
+        if result:
+            return result
+        return {}
+
     def get_data(self):
         """
         Aggregate all parsed data into a single dictionary.
