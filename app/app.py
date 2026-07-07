@@ -1,7 +1,12 @@
 import logging
 import os
+import threading
 import tkinter as tk
-from tkinter import messagebox, ttk
+from io import BytesIO
+from tkinter import messagebox, ttk, simpledialog
+
+import requests
+from PIL import Image, ImageTk
 
 from storage import UserStorage
 from site_client import SiteClient
@@ -88,6 +93,8 @@ class App(tk.Tk):
         logger.debug("Navigating to page: %s", page.__name__)
         if page == EditAccountPage:
             self.frames[EditAccountPage].refresh_user_data()
+        if page == LoginPage:
+            self.frames[LoginPage].clear_fields()
         self.frames[page].tkraise()
 
     def set_user(self, username):
@@ -234,6 +241,10 @@ class LoginPage(_AuthPage):
                  bg=SURFACE, fg=TEXT_MUTED, font=FONT_SMALL).pack()
         make_button(self.card, "Create account", lambda: app.show(SignupPage),
                     style="ghost", width=32).pack(fill="x", pady=(6, 0))
+
+    def clear_fields(self):
+        self.username.delete(0, tk.END)
+        self.password.delete(0, tk.END)
 
     def login(self):
         username = self.username.get().strip()
@@ -403,28 +414,39 @@ class SearchPage(tk.Frame):
         body = tk.Frame(self, bg=BG)
         body.pack(fill="both", expand=True)
 
-        # Product list
+        # Product list — a scrollable stack of cards (a Listbox can't show
+        # images, so each product gets its own frame with title/price/image).
         list_frame = tk.Frame(body, bg=BG)
         list_frame.pack(side="left", fill="both", expand=True, padx=(16, 0), pady=12)
 
-        list_scroll = tk.Scrollbar(list_frame, orient="vertical")
-        list_scroll.pack(side="right", fill="y")
+        self.results_canvas = tk.Canvas(list_frame, bg=BG, highlightthickness=0)
+        results_scroll = tk.Scrollbar(list_frame, orient="vertical",
+                                       command=self.results_canvas.yview)
+        self.results_frame = tk.Frame(self.results_canvas, bg=BG)
 
-        self.products_list = tk.Listbox(
-            list_frame,
-            bg=SURFACE, fg=TEXT,
-            font=FONT_LABEL,
-            yscrollcommand=list_scroll.set,
-            selectmode=tk.SINGLE,
-            activestyle="none",
-            selectbackground=ACCENT2,
-            selectforeground=TEXT,
-            borderwidth=0,
-            highlightthickness=0,
-            relief="flat",
-        )
-        self.products_list.pack(side="left", fill="both", expand=True)
-        list_scroll.config(command=self.products_list.yview)
+        self.results_frame.bind("<Configure>", lambda e: self.results_canvas.configure(
+            scrollregion=self.results_canvas.bbox("all")))
+
+        self.results_canvas.create_window((0, 0), window=self.results_frame, anchor="nw")
+        self.results_canvas.configure(yscrollcommand=results_scroll.set)
+
+        self.results_canvas.bind("<Enter>", lambda e: (
+            self.results_canvas.bind_all("<Button-4>", lambda ev: self._on_mousewheel(ev, self.results_canvas)),
+            self.results_canvas.bind_all("<Button-5>", lambda ev: self._on_mousewheel(ev, self.results_canvas)),
+            self.results_canvas.bind_all("<MouseWheel>", lambda ev: self._on_mousewheel(ev, self.results_canvas))
+        ))
+        self.results_canvas.bind("<Leave>", lambda e: (
+            self.results_canvas.unbind_all("<Button-4>"),
+            self.results_canvas.unbind_all("<Button-5>"),
+            self.results_canvas.unbind_all("<MouseWheel>")
+        ))
+
+        self.results_canvas.pack(side="left", fill="both", expand=True)
+        results_scroll.pack(side="right", fill="y")
+
+        # Keeps strong references to loaded thumbnails so Tk doesn't garbage
+        # collect them (Tkinter does not hold its own reference).
+        self.product_thumbnails = []
 
         # Filter panel
         self.filter_panel = tk.Frame(body, bg=SURFACE, width=300,
@@ -482,13 +504,14 @@ class SearchPage(tk.Frame):
 
     # ── Events ──
 
-    def _on_mousewheel(self, event):
+    def _on_mousewheel(self, event, canvas=None):
+        canvas = canvas or self.canvas
         if event.num == 4:
-            self.canvas.yview_scroll(-1, "units")
+            canvas.yview_scroll(-1, "units")
         elif event.num == 5:
-            self.canvas.yview_scroll(1, "units")
+            canvas.yview_scroll(1, "units")
         else:
-            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+            canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
 
     def search(self):
         query = self.search_entry.get().strip()
@@ -518,30 +541,95 @@ class SearchPage(tk.Frame):
 
     # ── Rendering ──
 
+    @staticmethod
+    def _unpack_product_info(info):
+        """
+        Products come as [product_id, price] (older data) or
+        [product_id, price, image_url] (once an image is available).
+        Returns (product_id, price, image_url), defaulting missing values to None.
+        """
+        if isinstance(info, list):
+            if len(info) == 3:
+                return info[0], info[1], info[2]
+            if len(info) == 2:
+                return info[0], info[1], None
+        return None, None, None
+
     def render_products(self, products):
-        self.products_list.delete(0, tk.END)
+        for widget in self.results_frame.winfo_children():
+            widget.destroy()
+        self.product_thumbnails.clear()
 
         if not products:
-            self.products_list.insert(tk.END, "  No products found.")
-            self.products_list.itemconfig(tk.END, fg=TEXT_MUTED)
+            tk.Label(self.results_frame, text="  No products found.",
+                     bg=BG, fg=TEXT_MUTED, font=FONT_LABEL).pack(
+                anchor="w", padx=6, pady=20)
             return
 
         for i, (title, info) in enumerate(products.items(), start=1):
-            product_id, price = info if isinstance(info, list) and len(info) == 2 else (None, None)
+            product_id, price, image_url = self._unpack_product_info(info)
 
-            self.products_list.insert(tk.END, f"  {i}.  {fix_persian(title)}")
-            self.products_list.itemconfig(tk.END, fg=TEXT)
+            card = tk.Frame(self.results_frame, bg=SURFACE,
+                             highlightbackground=BORDER, highlightthickness=1,
+                             padx=14, pady=12)
+            card.pack(fill="x", padx=4, pady=6)
+
+            tk.Label(card, text=f"{i}.  {fix_persian(title)}",
+                     bg=SURFACE, fg=TEXT, font=FONT_LABEL,
+                     wraplength=520, justify="left", anchor="w").pack(fill="x")
 
             if price:
                 rial = fix_persian("تومان")
-                self.products_list.insert(tk.END, f"       💰  {price:,} {rial}")
-                self.products_list.itemconfig(tk.END, fg=GREEN)
+                tk.Label(card, text=f"💰  {price:,} {rial}",
+                         bg=SURFACE, fg=GREEN, font=FONT_SMALL,
+                         anchor="w").pack(fill="x", pady=(4, 0))
             else:
-                self.products_list.insert(tk.END, f"       {fix_persian('قیمت نامشخص')}")
-                self.products_list.itemconfig(tk.END, fg=TEXT_MUTED)
+                tk.Label(card, text=fix_persian("قیمت نامشخص"),
+                         bg=SURFACE, fg=TEXT_MUTED, font=FONT_SMALL,
+                         anchor="w").pack(fill="x", pady=(4, 0))
 
-            self.products_list.insert(tk.END, "  " + "─" * 72)
-            self.products_list.itemconfig(tk.END, fg=BORDER)
+            # Image goes at the bottom of the card, filled in asynchronously
+            # once the download finishes so the UI doesn't freeze.
+            image_label = tk.Label(
+                card, bg=SURFACE,
+                text="Loading image…" if image_url else "",
+                fg=TEXT_MUTED, font=FONT_SMALL
+            )
+            image_label.pack(anchor="center", pady=(10, 0))
+
+            if image_url:
+                self._load_product_thumbnail(image_url, image_label)
+
+    def _load_product_thumbnail(self, url, label, size=(140, 140)):
+        """
+        Downloads the image at `url` on a background thread (so the UI stays
+        responsive), decodes/resizes it with Pillow, then hands the finished
+        PhotoImage back to the main thread via `self.after` to update `label`.
+        """
+        def worker():
+            try:
+                response = requests.get(url, timeout=10)
+                response.raise_for_status()
+                img = Image.open(BytesIO(response.content))
+                img = img.convert("RGB").resize(size, Image.LANCZOS)
+                photo = ImageTk.PhotoImage(img)
+            except Exception as e:
+                self.logger.warning("Failed to load product image %s: %s", url, e)
+                self.after(0, lambda: label.config(text="Image unavailable", image=""))
+                return
+
+            def apply():
+                # Widget may have been destroyed (e.g. a new search ran)
+                # before the download finished — guard against that.
+                if not label.winfo_exists():
+                    return
+                label.config(image=photo, text="")
+                label.image = photo  # keep a reference on the widget itself
+                self.product_thumbnails.append(photo)  # and on the page too
+
+            self.after(0, apply)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def clear_filters(self):
         for widget in self.filter_frame.winfo_children():
@@ -854,7 +942,40 @@ class EditAccountPage(tk.Frame):
         self.app.show(LoginPage)
 
     def delete(self):
+        password = simpledialog.askstring(
+            "Confirm Deletion",
+            "Enter your password to permanently delete your account:",
+            show="*",
+            parent=self
+        )
+
+        if password is None:
+            # User cancelled the prompt.
+            self.logger.info("Account deletion cancelled by user '%s' (dialog dismissed).",
+                              self.app.current_user)
+            return
+
+        password = password.strip()
+        if not password:
+            messagebox.showerror("Error", "Password is required to delete your account.")
+            return
+
+        ok, msg = self.app.storage.login(self.app.current_user, password)
+        if not ok:
+            self.logger.warning("Account deletion blocked for '%s' — incorrect password.",
+                                 self.app.current_user)
+            messagebox.showerror("Error", "Incorrect password. Account was not deleted.")
+            return
+
+        if not messagebox.askyesno(
+            "Confirm Deletion",
+            "This action is permanent and cannot be undone. Delete your account?"
+        ):
+            return
+
         self.app.storage.delete_account(self.app.current_user)
+        self.logger.info("Account '%s' deleted after password confirmation.",
+                          self.app.current_user)
         self.app.current_user = None
         self.app.show(LoginPage)
 
