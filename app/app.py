@@ -1,7 +1,7 @@
 import logging
 import os
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import messagebox, ttk, simpledialog
 
 from storage import UserStorage
 from site_client import SiteClient
@@ -188,7 +188,7 @@ class _AuthPage(tk.Frame):
         super().__init__(parent, bg=BG)
         self.columnconfigure(0, weight=1)
 
-        # Center column
+        # Centre column
         col = tk.Frame(self, bg=BG)
         col.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -854,7 +854,40 @@ class EditAccountPage(tk.Frame):
         self.app.show(LoginPage)
 
     def delete(self):
+        password = simpledialog.askstring(
+            "Confirm Deletion",
+            "Enter your password to permanently delete your account:",
+            show="*",
+            parent=self
+        )
+
+        if password is None:
+            # User cancelled the prompt.
+            self.logger.info("Account deletion cancelled by user '%s' (dialog dismissed).",
+                             self.app.current_user)
+            return
+
+        password = password.strip()
+        if not password:
+            messagebox.showerror("Error", "Password is required to delete your account.")
+            return
+
+        ok, msg = self.app.storage.login(self.app.current_user, password)
+        if not ok:
+            self.logger.warning("Account deletion blocked for '%s' — incorrect password.",
+                                self.app.current_user)
+            messagebox.showerror("Error", "Incorrect password. Account was not deleted.")
+            return
+
+        if not messagebox.askyesno(
+                "Confirm Deletion",
+                "This action is permanent and cannot be undone. Delete your account?"
+        ):
+            return
+
         self.app.storage.delete_account(self.app.current_user)
+        self.logger.info("Account '%s' deleted after password confirmation.",
+                         self.app.current_user)
         self.app.current_user = None
         self.app.show(LoginPage)
 
