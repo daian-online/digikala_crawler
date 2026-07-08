@@ -280,36 +280,6 @@ class SiteClient:
             logger.error("Error parsing filter options: %s", e, exc_info=True)
             return {}
 
-    def get_data(self):
-        """
-        Aggregate all parsed data into a single dictionary.
-
-        Calls find_products(), find_filters_title_id_type(), and
-        find_filters_option() and combines their results.
-
-        Returns:
-            dict: A dictionary with three keys:
-                - "filters": filter metadata from find_filters_title_id_type()
-                - "options": filter options from find_filters_option()
-                - "products": products from find_products()
-        """
-        logger.debug("get_data called — aggregating products, filters, and options.")
-        products = self.find_products()
-        filters_info = self.find_filters_title_id_type()
-        filters_options = self.find_filters_option()
-
-        data = {
-            "filters": filters_info,
-            "options": filters_options,
-            "products": products,
-        }
-
-        logger.info(
-            "get_data complete — products: %d, filters: %d, option groups: %d",
-            len(products), len(filters_info), len(filters_options)
-        )
-        return data
-
     @classmethod
     def unknown(cls, filter_title, option_id):
         """

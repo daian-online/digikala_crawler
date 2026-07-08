@@ -10,6 +10,7 @@ from PIL import Image, ImageTk
 
 from storage import UserStorage
 from site_client import SiteClient
+from services import get_data as fetch_site_data
 from config_loader import ConfigLoader
 
 config = ConfigLoader("../config/config.yml").load()
@@ -40,6 +41,19 @@ def fix_persian(text: str) -> str:
         return text
     reshaped = arabic_reshaper.reshape(text)
     return get_display(reshaped)
+
+
+def get_data(query: str = "", additional_params: dict = None) -> dict:
+    """
+    Fetch aggregated site data (products, filters, options, color_palettes)
+    via services.get_data(). All data used in the UI should be obtained
+    through this function rather than calling SiteClient directly.
+    """
+    logger.debug(
+        "get_data (app) called — query: '%s', additional_params: %s",
+        query, additional_params
+    )
+    return fetch_site_data(query=query, additional_params=additional_params)
 
 
 # ── Palette ──────────────────────────────────────────────────────────────
@@ -527,9 +541,8 @@ class SearchPage(tk.Frame):
         try:
             self.logger.debug("Refreshing — query: '%s', filters: %s",
                               self.current_query, self.selected_filters)
-            client = SiteClient(query=self.current_query,
-                                additional_params=self.selected_filters)
-            data = client.get_data()
+            data = get_data(query=self.current_query,
+                            additional_params=self.selected_filters)
             self.logger.info("Products found: %d", len(data.get("products", {})))
             self.render_products(data.get("products", {}))
             self.render_filters(data)
@@ -538,8 +551,6 @@ class SearchPage(tk.Frame):
             messagebox.showerror("Error", str(e))
         finally:
             self.hide_searching()
-
-    # ── Rendering ──
 
     @staticmethod
     def _unpack_product_info(info):
@@ -639,17 +650,6 @@ class SearchPage(tk.Frame):
         self.clear_filters()
         filters  = data.get("filters", {})
         options  = data.get("options", {})
-        raw_json = data.get("_raw", {})  # only present if SiteClient exposes it
-
-        # ── Colour palettes (sourced directly from raw json_data via SiteClient) ──
-        try:
-            client_ref = SiteClient.__new__(SiteClient)
-            # Re-use the already-fetched data that was used to build `data`
-            # We need the raw response, so we piggyback on the last client call.
-            # Because SiteClient stores json_data, we reconstruct from filters route.
-            pass
-        except Exception:
-            pass
 
         for filter_index, filter_data in filters.items():
             filter_name  = filter_data["name"]
@@ -978,34 +978,6 @@ class EditAccountPage(tk.Frame):
                           self.app.current_user)
         self.app.current_user = None
         self.app.show(LoginPage)
-
-
-# ── SiteClient patch: expose color_palettes in get_data ──────────────────
-
-_original_get_data = SiteClient.get_data
-
-def _patched_get_data(self):
-    result = _original_get_data(self)
-    try:
-        color_options = (
-            self.json_data["data"]["widgets"][0]["data"]
-            ["filters"]["color_palettes"]["options"]
-        )
-        # Log raw keys of first option so we can confirm hex field name
-        if color_options:
-            logger.debug("color_palettes first option keys: %s", list(color_options[0].keys()))
-            logger.debug("color_palettes first option: %s", color_options[0])
-
-        # Accept any option dict that has an id — don't filter on hex presence
-        cleaned = [opt for opt in color_options if isinstance(opt, dict) and opt.get("id")]
-        result["color_palettes"] = cleaned
-        logger.info("color_palettes — found %d colour options.", len(cleaned))
-    except (KeyError, TypeError, IndexError) as e:
-        result["color_palettes"] = []
-        logger.debug("color_palettes not in API response: %s", e)
-    return result
-
-SiteClient.get_data = _patched_get_data
 
 
 if __name__ == "__main__":
