@@ -11,18 +11,18 @@ class UserStorage:
         if self.config["data"]["data_folder"] not in os.listdir(".."):
             os.makedirs(self.config["data"]["data_folder"], exist_ok=True)
 
-        self.data_file = self.config["data"]["data_file"]
+        self.users_data = self.config["data"]["users_data"]
 
-        if not os.path.exists(self.data_file):
-            with open(self.data_file, "w", encoding="utf-8") as f:
+        if not os.path.exists(self.users_data):
+            with open(self.users_data, "w", encoding="utf-8") as f:
                 json.dump({"users": {}}, f, indent=4)
 
     def _read(self):
-        with open(self.data_file, "r", encoding="utf-8") as f:
+        with open(self.users_data, "r", encoding="utf-8") as f:
             return json.load(f)
 
     def _write(self, data):
-        with open(self.data_file, "w", encoding="utf-8") as f:
+        with open(self.users_data, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
 
     def signup(self, username, gmail, password):
