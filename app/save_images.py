@@ -16,7 +16,7 @@ class SaveImages:
     image bytes, so a product's image only needs to be downloaded once.
     """
 
-    def __init__(self, data_file: str = None):
+    def __init__(self, data_file: str = ""):
         self.data_file = data_file or config["data"]["images_data"]
         if not os.path.exists(self.data_file):
             with open(self.data_file, "w", encoding="utf-8") as f:
@@ -43,11 +43,11 @@ class SaveImages:
                 return info[0], info[1], None
         return None, None, None
 
-    def get(self, title: str):
+    def fetch(self, title: str):
         """Return cached base64 string for `title`, or None if not cached."""
         return self._read().get(title)
 
-    def save_images(self, query: str = "", additional_params: dict = None):
+    def save_images(self, query: str = "", additional_params: dict | None = None):
         """
         Fetch products for `query`, and for any product not already in the
         cache, download its image and store the base64-encoded bytes.
@@ -60,7 +60,7 @@ class SaveImages:
             if title in data:
                 continue
 
-            _, _, image_url = self._unpack(info)
+            product_id, product_price, image_url = self._unpack(info)
             if not image_url:
                 continue
 
