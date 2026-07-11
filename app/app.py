@@ -632,7 +632,7 @@ class SearchPage(tk.Frame):
         No network calls happen here.
         """
         try:
-            cached_b64 = self.image_cache.get(title)
+            cached_b64 = self.image_cache.fetch(title)
             if not cached_b64:
                 label.config(text="Image unavailable", image="")
                 return
