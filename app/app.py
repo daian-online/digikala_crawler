@@ -553,9 +553,13 @@ class SearchPage(tk.Frame):
 
             # Populate/refresh the image cache for this query before rendering,
             # so render_products can pull images straight from the cache
-            # instead of hitting the network itself.
+            # instead of hitting the network itself. We already have the
+            # products from get_data() above, so pass them straight in —
+            # otherwise save_images() would re-issue the exact same API
+            # request a second time just to get the same product list.
             self.image_cache.save_images(query=self.current_query,
-                                          additional_params=self.selected_filters)
+                                          additional_params=self.selected_filters,
+                                          products=data.get("products", {}))
 
             self.render_products(data.get("products", {}))
             self.render_filters(data)
