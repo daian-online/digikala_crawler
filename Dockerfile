@@ -13,4 +13,6 @@ COPY . /app/
 
 EXPOSE 2026
 
-CMD ["python", "/app/main.py"]
+WORKDIR /app/app/
+
+CMD ["python", "main.py"]
