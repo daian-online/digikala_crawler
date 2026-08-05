@@ -13,4 +13,4 @@ COPY . /app/
 
 EXPOSE 2026
 
-CMD ["python3", "app/main.py"]
+CMD ["python", "/app/main.py"]
