@@ -1,5 +1,6 @@
 import logging
 import os
+from pathlib import Path
 import tkinter as tk
 from io import BytesIO
 from tkinter import messagebox, ttk, simpledialog
@@ -13,7 +14,11 @@ from services import get_data as fetch_site_data
 from save_images import SaveImages
 from config_loader import ConfigLoader
 
-config = ConfigLoader("../config/config.yml").load()
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+CONFIG_PATH = BASE_DIR / "config" / "config.yml"
+
+config = ConfigLoader(CONFIG_PATH).load()
 
 os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
