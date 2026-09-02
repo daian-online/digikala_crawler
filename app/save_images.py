@@ -39,12 +39,39 @@ class SaveImages:
     def _write(self, data):
         with open(self.data_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4, ensure_ascii=False)
-
+            
     @staticmethod
     def _unpack(info):
         """
-        Products come as [product_id, price] or [product_id, price, image_url].
-        Returns (product_id, price, image_url), defaulting missing values to None.
+        Normalize a product entry into a consistent 3-tuple, regardless of
+        which optional fields were included when it was created.
+
+        Steps:
+            1. Check that info is a list (any other type is treated as
+            malformed input, not a partial product).
+            2. If it has 3 elements, treat them as
+            (product_id, price, image_url).
+            3. If it has 2 elements, treat them as (product_id, price) and
+            default image_url to None.
+            4. Any other length (0, 1, 4+) or non-list input is treated as
+            invalid and returns an all-None tuple rather than raising.
+
+        Args:
+            info (list): Raw product entry, expected to be either
+                [product_id, price] or [product_id, price, image_url].
+                No type checking is done on the individual elements.
+
+        Returns:
+            tuple[Any, Any, Any]: (product_id, price, image_url). If info
+                doesn't match either expected shape, returns (None, None, None)
+                instead of raising, so callers can rely on always getting a
+                3-tuple back.
+
+        Notes:
+            Silently swallows malformed input rather than raising — callers
+            that need to distinguish "no image" from "invalid entry" should
+            validate info before calling this, since both currently produce
+            a None in the corresponding slot.
         """
         if isinstance(info, list):
             if len(info) == 3:
