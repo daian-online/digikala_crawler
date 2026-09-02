@@ -2,13 +2,15 @@ import os
 import json
 import base64
 import logging
+from pathlib import Path
 
 import requests
 
 from config_loader import ConfigLoader
 from services import get_data as fetch_data
 
-config = ConfigLoader("../config/config.yml").load()
+config_path = Path(__file__).resolve().parent.parent / "config" / "config.yml"
+config = ConfigLoader(str(config_path)).load()
 logger = logging.getLogger(config["log"]["log_file"])
 
 _session = requests.Session()
