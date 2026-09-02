@@ -88,19 +88,55 @@ class SaveImages:
         return self._cache.get(title)
 
     def save_images(self, query: str = "", additional_params: dict | None = None,
-                     products: dict | None = None):
+                    products: dict | None = None):
         """
         For any product not already in the cache, download its image and
         store the base64-encoded bytes.
 
+        Steps:
+            1. Get the products dict — either use what the caller passed in,
+            or fetch it fresh via query/additional_params if not supplied.
+            2. Skip any product whose title is already a key in the cache.
+            3. Unpack each remaining product's (id, price, image_url); skip
+            it if there's no image_url.
+            4. Download the image, base64-encode it, and store it in the
+            cache keyed by product title.
+            5. If any new images were added, persist the updated cache to
+            disk.
+
         Args:
-            query, additional_params: used to fetch products ONLY if
-                `products` is not supplied by the caller.
-            products: a products dict already fetched by the caller (e.g.
-                the same call SearchPage just made via get_data()). Passing
-                this in avoids making a second, redundant API request for
-                data the caller already has.
+            query (str): Search query used to fetch products. Ignored if
+                `products` is supplied.
+            additional_params (dict | None): Extra params passed to the
+                fetch call. Ignored if `products` is supplied.
+            products (dict | None): A products dict already fetched by the
+                caller (e.g. the same call SearchPage just made via
+                get_data()). Passing this in avoids making a second,
+                redundant API request for data the caller already has.
+                Expected shape: {title: [product_id, price] or
+                [product_id, price, image_url]}.
+
+        Returns:
+            None. Mutates self._cache in place and writes it to disk if
+            anything new was added.
+
+        Logs:
+            WARNING: for each individual image download that fails
+                (request error or bad status); that product is skipped,
+                not retried, and the loop continues.
+            INFO: once at the end, with the count of newly added images
+                and the total cache size.
+
+        Notes:
+            - Caching is keyed by product *title*, not product_id — if two
+            different products share a title, the second will be treated
+            as a cache hit and its image will never be fetched.
+            - Products are cached permanently once added; there's no
+            invalidation if the image at image_url changes later.
+            - Uses a shared module-level `_session` for connection reuse
+            across calls.
         """
+        
         if products is None:
             products = fetch_data(query=query, additional_params=additional_params).get("products", {})
 
