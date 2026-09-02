@@ -81,9 +81,24 @@ class SaveImages:
         return None, None, None
 
     def fetch(self, title: str):
-        """Return cached base64 string for `title`, or None if not cached.
+        """
+        Return the cached base64-encoded image string for a given product
+        title, if one exists.
 
-        Served straight from the in-memory cache — no disk I/O.
+        Args:
+            title (str): Product title to look up — must match the key used
+                when the image was cached in save_images (i.e. the exact
+                product dict key, not product_id).
+
+        Returns:
+            str | None: The base64-encoded image string if `title` is in
+                the cache, otherwise None.
+
+        Notes:
+            Served straight from the in-memory cache — no disk I/O, and no
+            fallback fetch if the title isn't cached. Callers needing a
+            guaranteed image should call save_images first to populate the
+            cache, then fetch.
         """
         return self._cache.get(title)
 
