@@ -1,12 +1,14 @@
 import logging
 import os
+from pathlib import Path
 
 import requests
 from fake_useragent import UserAgent
 
 from config_loader import ConfigLoader
 
-config = ConfigLoader("../config/config.yml").load()
+config_path = Path(__file__).resolve().parent.parent / "config" / "config.yml"
+config = ConfigLoader(str(config_path)).load()
 
 os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
