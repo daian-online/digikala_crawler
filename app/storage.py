@@ -1,23 +1,26 @@
 import json
 import os
 
-DATA_FILE = "data/data.json"
+from config_loader import ConfigLoader
 
 
 class UserStorage:
     def __init__(self):
-        os.makedirs("data", exist_ok=True)
+        self.config = ConfigLoader("../config/config.yml").load()
+        os.makedirs(self.config["data"]["data_folder"], exist_ok=True)
+        self.data_file = self.config["data"]["data_file"]
 
-        if not os.path.exists(DATA_FILE):
-            with open(DATA_FILE, "w", encoding="utf-8") as f:
+
+        if not os.path.exists(self.data_file):
+            with open(self.data_file, "w", encoding="utf-8") as f:
                 json.dump({"users": {}}, f, indent=4)
 
     def _read(self):
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
+        with open(self.data_file, "r", encoding="utf-8") as f:
             return json.load(f)
 
     def _write(self, data):
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
+        with open(self.data_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
 
     def signup(self, username, gmail, password):

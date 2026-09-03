@@ -1,0 +1,247 @@
+2026-06-23 13:35:31 [WARNING] app: arabic_reshaper or bidi not found. Persian text may not render correctly.
+2026-06-23 13:35:31 [INFO] app: Initializing App.
+2026-06-23 13:38:23 [WARNING] app: arabic_reshaper or bidi not found. Persian text may not render correctly.
+2026-06-23 13:38:23 [INFO] app: Initializing App.
+2026-06-23 13:38:23 [DEBUG] app: Registered page: LoginPage
+2026-06-23 13:38:23 [DEBUG] app: Registered page: SignupPage
+2026-06-23 13:38:23 [DEBUG] app: Registered page: MainPage
+2026-06-23 13:38:23 [DEBUG] app: Registered page: SearchPage
+2026-06-23 13:38:23 [DEBUG] app: Registered page: EditAccountPage
+2026-06-23 13:38:23 [DEBUG] app: Navigating to page: LoginPage
+2026-06-23 13:38:23 [INFO] app: App initialized. Showing LoginPage.
+2026-06-23 13:38:29 [INFO] app.LoginPage: Login attempt for user: daian
+2026-06-23 13:38:29 [WARNING] app.LoginPage: Login failed for user: daian — User not found
+2026-06-23 13:38:32 [DEBUG] app: Navigating to page: SignupPage
+2026-06-23 13:38:44 [INFO] app.SignupPage: Signup attempt for username: daian, gmail: daiannamdari@gmail.com
+2026-06-23 13:38:44 [INFO] app.SignupPage: Signup successful for user: daian
+2026-06-23 13:38:45 [DEBUG] app: Navigating to page: LoginPage
+2026-06-23 13:38:46 [INFO] app.LoginPage: Login attempt for user: daian
+2026-06-23 13:38:46 [INFO] app.LoginPage: Login successful for user: daian
+2026-06-23 13:38:46 [INFO] app: Current user set to: daian
+2026-06-23 13:38:46 [DEBUG] app: Navigating to page: MainPage
+2026-06-23 13:38:48 [DEBUG] app: Navigating to page: SearchPage
+2026-06-23 13:38:55 [INFO] app.SearchPage: Search triggered with query: 'ماشین کنترلی'
+2026-06-23 13:38:55 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {}
+2026-06-23 13:38:55 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {}
+2026-06-23 13:38:55 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی'}
+2026-06-23 13:38:55 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:38:56 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C HTTP/1.1" 200 None
+2026-06-23 13:38:56 [INFO] site_client: API response received — status: 200
+2026-06-23 13:38:56 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:38:56 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:38:56 [INFO] site_client: find_filters_title_id_type — found 9 filters.
+2026-06-23 13:38:56 [INFO] site_client: find_filters_option — found options for 2 filters.
+2026-06-23 13:38:56 [INFO] site_client: get_data complete — products: 20, filters: 9, option groups: 2
+2026-06-23 13:38:56 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:38:57 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:38:57 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:38:57 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:40:52 [INFO] app: Persian/Arabic reshaping support loaded successfully.
+2026-06-23 13:40:53 [INFO] app: Initializing App.
+2026-06-23 13:40:53 [DEBUG] app: Registered page: LoginPage
+2026-06-23 13:40:53 [DEBUG] app: Registered page: SignupPage
+2026-06-23 13:40:53 [DEBUG] app: Registered page: MainPage
+2026-06-23 13:40:53 [DEBUG] app: Registered page: SearchPage
+2026-06-23 13:40:53 [DEBUG] app: Registered page: EditAccountPage
+2026-06-23 13:40:53 [DEBUG] app: Navigating to page: LoginPage
+2026-06-23 13:40:53 [INFO] app: App initialized. Showing LoginPage.
+2026-06-23 13:41:00 [INFO] app.LoginPage: Login attempt for user: daian
+2026-06-23 13:41:00 [INFO] app.LoginPage: Login successful for user: daian
+2026-06-23 13:41:00 [INFO] app: Current user set to: daian
+2026-06-23 13:41:00 [DEBUG] app: Navigating to page: MainPage
+2026-06-23 13:41:04 [DEBUG] app: Navigating to page: SearchPage
+2026-06-23 13:41:15 [INFO] app.SearchPage: Search triggered with query: 'ماشین کنترلی'
+2026-06-23 13:41:15 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {}
+2026-06-23 13:41:15 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {}
+2026-06-23 13:41:15 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی'}
+2026-06-23 13:41:15 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:17 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C HTTP/1.1" 200 None
+2026-06-23 13:41:17 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:17 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:17 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:41:17 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:17 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:17 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:41:17 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:41:17 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:41:17 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:17 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:31 [DEBUG] app.SearchPage: Checkbox filter selected — name: brands, option_id: 53981
+2026-06-23 13:41:31 [INFO] app.SearchPage: Applying checkbox filter — name: brands, option_id: 53981
+2026-06-23 13:41:31 [DEBUG] site_client: Building filter param — filter_title: brands, option_id: 53981
+2026-06-23 13:41:31 [DEBUG] app.SearchPage: Active filters: {'brands[0]': 53981}
+2026-06-23 13:41:31 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'brands[0]': 53981}
+2026-06-23 13:41:31 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'brands[0]': 53981}
+2026-06-23 13:41:31 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'brands[0]': 53981}
+2026-06-23 13:41:31 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:31 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&brands%5B0%5D=53981 HTTP/1.1" 200 None
+2026-06-23 13:41:31 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:31 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:31 [ERROR] site_client: Error parsing products: 'widgets'
+Traceback (most recent call last):
+  File "/home/onlinedev/windows_drive/workspace/digikala_crawler/app/site_client.py", line 135, in find_products
+    data = self.json_data["data"]["widgets"][0]["data"]["widgets"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'widgets'
+2026-06-23 13:41:31 [INFO] site_client: find_filters_title_id_type — found 1 filters.
+2026-06-23 13:41:31 [INFO] site_client: find_filters_option — found options for 0 filters.
+2026-06-23 13:41:31 [INFO] site_client: get_data complete — products: 0, filters: 1, option groups: 0
+2026-06-23 13:41:31 [INFO] app.SearchPage: Products found: 0
+2026-06-23 13:41:31 [DEBUG] app.SearchPage: Rendered 0 products in the list.
+2026-06-23 13:41:31 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:31 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:33 [INFO] app.SearchPage: Removing all filters.
+2026-06-23 13:41:33 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {}
+2026-06-23 13:41:33 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {}
+2026-06-23 13:41:33 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی'}
+2026-06-23 13:41:33 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:36 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C HTTP/1.1" 200 None
+2026-06-23 13:41:36 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:36 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:36 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:41:36 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:36 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:36 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:41:36 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:41:36 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:41:36 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:36 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:37 [DEBUG] app.SearchPage: Checkbox filter selected — name: brands, option_id: 47665
+2026-06-23 13:41:37 [INFO] app.SearchPage: Applying checkbox filter — name: brands, option_id: 47665
+2026-06-23 13:41:37 [DEBUG] site_client: Building filter param — filter_title: brands, option_id: 47665
+2026-06-23 13:41:37 [DEBUG] app.SearchPage: Active filters: {'brands[0]': 47665}
+2026-06-23 13:41:37 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'brands[0]': 47665}
+2026-06-23 13:41:37 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'brands[0]': 47665}
+2026-06-23 13:41:37 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'brands[0]': 47665}
+2026-06-23 13:41:37 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:38 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&brands%5B0%5D=47665 HTTP/1.1" 200 None
+2026-06-23 13:41:38 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:38 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:38 [INFO] site_client: find_products — found 1 products.
+2026-06-23 13:41:38 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:38 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:38 [INFO] site_client: get_data complete — products: 1, filters: 8, option groups: 1
+2026-06-23 13:41:38 [INFO] app.SearchPage: Products found: 1
+2026-06-23 13:41:38 [DEBUG] app.SearchPage: Rendered 1 products in the list.
+2026-06-23 13:41:38 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:38 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:39 [INFO] app.SearchPage: Removing all filters.
+2026-06-23 13:41:39 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {}
+2026-06-23 13:41:39 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {}
+2026-06-23 13:41:39 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی'}
+2026-06-23 13:41:39 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:41 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C HTTP/1.1" 200 None
+2026-06-23 13:41:41 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:41 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:41 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:41:41 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:41 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:41 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:41:41 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:41:41 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:41:41 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:41 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:43 [DEBUG] app.SearchPage: Checkbox filter selected — name: brands, option_id: 47595
+2026-06-23 13:41:43 [INFO] app.SearchPage: Applying checkbox filter — name: brands, option_id: 47595
+2026-06-23 13:41:43 [DEBUG] site_client: Building filter param — filter_title: brands, option_id: 47595
+2026-06-23 13:41:43 [DEBUG] app.SearchPage: Active filters: {'brands[0]': 47595}
+2026-06-23 13:41:43 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'brands[0]': 47595}
+2026-06-23 13:41:43 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'brands[0]': 47595}
+2026-06-23 13:41:43 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'brands[0]': 47595}
+2026-06-23 13:41:43 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:43 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&brands%5B0%5D=47595 HTTP/1.1" 200 None
+2026-06-23 13:41:43 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:43 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:43 [ERROR] site_client: Error parsing products: 'widgets'
+Traceback (most recent call last):
+  File "/home/onlinedev/windows_drive/workspace/digikala_crawler/app/site_client.py", line 135, in find_products
+    data = self.json_data["data"]["widgets"][0]["data"]["widgets"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'widgets'
+2026-06-23 13:41:43 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:43 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:43 [INFO] site_client: get_data complete — products: 0, filters: 8, option groups: 1
+2026-06-23 13:41:43 [INFO] app.SearchPage: Products found: 0
+2026-06-23 13:41:43 [DEBUG] app.SearchPage: Rendered 0 products in the list.
+2026-06-23 13:41:43 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:44 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:45 [INFO] app.SearchPage: Removing all filters.
+2026-06-23 13:41:45 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {}
+2026-06-23 13:41:45 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {}
+2026-06-23 13:41:45 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی'}
+2026-06-23 13:41:45 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:47 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C HTTP/1.1" 200 None
+2026-06-23 13:41:47 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:47 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:47 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:41:47 [INFO] site_client: find_filters_title_id_type — found 9 filters.
+2026-06-23 13:41:47 [INFO] site_client: find_filters_option — found options for 2 filters.
+2026-06-23 13:41:47 [INFO] site_client: get_data complete — products: 20, filters: 9, option groups: 2
+2026-06-23 13:41:47 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:41:47 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:41:47 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:47 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:49 [INFO] app.SearchPage: Applying switch filter — name: has_jet_shipment_by_seller_or_digikala
+2026-06-23 13:41:49 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'has_jet_shipment_by_seller_or_digikala': 1}
+2026-06-23 13:41:49 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'has_jet_shipment_by_seller_or_digikala': 1}
+2026-06-23 13:41:49 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'has_jet_shipment_by_seller_or_digikala': 1}
+2026-06-23 13:41:49 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:51 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&has_jet_shipment_by_seller_or_digikala=1 HTTP/1.1" 200 None
+2026-06-23 13:41:51 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:51 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:51 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:41:51 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:51 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:51 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:41:51 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:41:51 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:41:51 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:51 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:41:55 [INFO] app.SearchPage: Applying switch filter — name: has_ship_by_seller
+2026-06-23 13:41:55 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1}
+2026-06-23 13:41:55 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1}
+2026-06-23 13:41:55 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1}
+2026-06-23 13:41:55 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:41:56 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&has_jet_shipment_by_seller_or_digikala=1&has_ship_by_seller=1 HTTP/1.1" 200 None
+2026-06-23 13:41:56 [INFO] site_client: API response received — status: 200
+2026-06-23 13:41:56 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:41:56 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:41:56 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:41:56 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:41:56 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:41:56 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:41:56 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:41:56 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:41:56 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:42:10 [INFO] app.SearchPage: Applying slider filter — name: price, min: ۱۰۰۰۰۰, max: ۱۰۰۰۰۰۰۰
+2026-06-23 13:42:10 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1, 'price[min]': 100000, 'price[max]': 10000000}
+2026-06-23 13:42:10 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1, 'price[min]': 100000, 'price[max]': 10000000}
+2026-06-23 13:42:10 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1, 'price[min]': 100000, 'price[max]': 10000000}
+2026-06-23 13:42:10 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:42:11 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&has_jet_shipment_by_seller_or_digikala=1&has_ship_by_seller=1&price%5Bmin%5D=100000&price%5Bmax%5D=10000000 HTTP/1.1" 200 None
+2026-06-23 13:42:11 [INFO] site_client: API response received — status: 200
+2026-06-23 13:42:11 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:42:11 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:42:11 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:42:11 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:42:11 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:42:11 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:42:11 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:42:11 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:42:11 [DEBUG] app.SearchPage: Filter panel cleared.
+2026-06-23 13:42:20 [INFO] app.SearchPage: Applying switch filter — name: has_ready_to_shipment
+2026-06-23 13:42:20 [DEBUG] app.SearchPage: Refreshing results — query: 'ماشین کنترلی', filters: {'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1, 'price[min]': 100000, 'price[max]': 10000000, 'has_ready_to_shipment': 1}
+2026-06-23 13:42:20 [DEBUG] site_client: SiteClient initialized — query: 'ماشین کنترلی', page: 1, additional_params: {'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1, 'price[min]': 100000, 'price[max]': 10000000, 'has_ready_to_shipment': 1}
+2026-06-23 13:42:20 [INFO] site_client: Calling API — url: https://api.digikala.com/v3/search/?, params: {'columns_per_page': 1, 'page': 1, 'q': 'ماشین کنترلی', 'has_jet_shipment_by_seller_or_digikala': 1, 'has_ship_by_seller': 1, 'price[min]': 100000, 'price[max]': 10000000, 'has_ready_to_shipment': 1}
+2026-06-23 13:42:20 [DEBUG] urllib3.connectionpool: Starting new HTTPS connection (1): api.digikala.com:443
+2026-06-23 13:42:21 [DEBUG] urllib3.connectionpool: https://api.digikala.com:443 "GET /v3/search/?columns_per_page=1&page=1&q=%D9%85%D8%A7%D8%B4%DB%8C%D9%86+%DA%A9%D9%86%D8%AA%D8%B1%D9%84%DB%8C&has_jet_shipment_by_seller_or_digikala=1&has_ship_by_seller=1&price%5Bmin%5D=100000&price%5Bmax%5D=10000000&has_ready_to_shipment=1 HTTP/1.1" 200 None
+2026-06-23 13:42:21 [INFO] site_client: API response received — status: 200
+2026-06-23 13:42:21 [DEBUG] site_client: get_data called — aggregating products, filters, and options.
+2026-06-23 13:42:21 [INFO] site_client: find_products — found 20 products.
+2026-06-23 13:42:21 [INFO] site_client: find_filters_title_id_type — found 8 filters.
+2026-06-23 13:42:21 [INFO] site_client: find_filters_option — found options for 1 filters.
+2026-06-23 13:42:21 [INFO] site_client: get_data complete — products: 20, filters: 8, option groups: 1
+2026-06-23 13:42:21 [INFO] app.SearchPage: Products found: 20
+2026-06-23 13:42:21 [DEBUG] app.SearchPage: Rendered 20 products in the list.
+2026-06-23 13:42:21 [DEBUG] app.SearchPage: Rendering filters.
+2026-06-23 13:42:21 [DEBUG] app.SearchPage: Filter panel cleared.
