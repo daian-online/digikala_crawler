@@ -28,7 +28,36 @@ except ImportError:
     logger.warning("arabic_reshaper or bidi not found. Persian text may not render correctly.")
 
 def fix_persian(text: str) -> str:
-    """Reshape and reorder Persian/Arabic text for correct Tkinter rendering."""
+    """
+    Reshape and reorder Persian/Arabic text for correct Tkinter rendering.
+
+    Tkinter (and many GUI toolkits) render Arabic-script text using
+    isolated letterforms in raw logical order, which looks visually
+    broken since these scripts are cursive and right-to-left. This
+    function fixes that before display.
+
+    Steps:
+        1. If Persian/Arabic support isn't available (PERSIAN_SUPPORT is
+           falsy), return the text unchanged.
+        2. Reshape the text so each letter takes its correct contextual
+           form (initial/medial/final/isolated) instead of isolated glyphs.
+        3. Reorder the reshaped text into visual order (right-to-left
+           display order) so it renders correctly on a left-to-right
+           canvas like Tkinter.
+
+    Args:
+        text (str): Raw Persian/Arabic (or mixed) text in logical order.
+
+    Returns:
+        str: Text ready for correct visual rendering in Tkinter, or the
+            original `text` unchanged if PERSIAN_SUPPORT is disabled.
+
+    Notes:
+        Only affects display — the returned string is visually reordered
+        and should not be used for further text processing, storage, or
+        comparison, since it no longer matches the original logical
+        character order.
+    """
     if not PERSIAN_SUPPORT:
         return text
     reshaped = arabic_reshaper.reshape(text)
