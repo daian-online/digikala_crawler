@@ -5,18 +5,21 @@ from tkinter import messagebox, ttk
 
 from storage import UserStorage
 from site_client import SiteClient
+from config_loader import ConfigLoader
 
-os.makedirs("../logs/", exist_ok=True)
+config = ConfigLoader("config/config.yml").load()
+
+os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
 logging.basicConfig(
     level=logging.DEBUG,
     handlers=[
-        logging.FileHandler("../logs/app.log", encoding="utf-8"),
+        logging.FileHandler(config["log"]["log_file"], encoding="utf-8"),
         logging.StreamHandler()
     ]
 )
 
-logger = logging.getLogger("app")
+logger = logging.getLogger(config["log"]["log_file"])
 
 try:
     import arabic_reshaper
@@ -460,6 +463,23 @@ class SearchPage(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
 
+        # "SEARCHING" overlay — centered over the whole page, hidden by default
+        self.searching_label = tk.Label(
+            self, text="SEARCHING",
+            font=("Segoe UI", 18, "bold"),
+            bg=BG, fg=ACCENT
+        )
+
+    # ── Searching overlay ──
+
+    def show_searching(self):
+        self.searching_label.place(relx=0.5, rely=0.5, anchor="center")
+        self.searching_label.lift()
+        self.update_idletasks()
+
+    def hide_searching(self):
+        self.searching_label.place_forget()
+
     # ── Events ──
 
     def _on_mousewheel(self, event):
@@ -480,6 +500,7 @@ class SearchPage(tk.Frame):
         self.refresh_results()
 
     def refresh_results(self):
+        self.show_searching()
         try:
             self.logger.debug("Refreshing — query: '%s', filters: %s",
                               self.current_query, self.selected_filters)
@@ -492,6 +513,8 @@ class SearchPage(tk.Frame):
         except Exception as e:
             self.logger.error("Error refreshing results: %s", e, exc_info=True)
             messagebox.showerror("Error", str(e))
+        finally:
+            self.hide_searching()
 
     # ── Rendering ──
 

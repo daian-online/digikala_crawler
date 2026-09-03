@@ -1,24 +1,28 @@
 import logging
 import os
+from pathlib import Path
 
 import requests
 from fake_useragent import UserAgent
 
 from config_loader import ConfigLoader
 
-os.makedirs("../logs", exist_ok=True)
+config_path = Path(__file__).resolve().parent.parent / "config" / "config.yml"
+config = ConfigLoader(str(config_path)).load()
+
+os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
 logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[
-        logging.FileHandler("../logs/site_client.log", encoding="utf-8"),
+        logging.FileHandler(config["log"]["log_file"], encoding="utf-8"),
         logging.StreamHandler()
     ]
 )
 
-logger = logging.getLogger("site_client")
+logger = logging.getLogger(config["log"]["log_file"])
 
 
 class SiteClient:
@@ -44,9 +48,10 @@ class SiteClient:
 
     def __init__(
             self,
-            query: str = "نتیبمنست",
+            query: str = "",
             page: int = 1,
-            additional_params: dict = None
+            additional_params:
+            dict = None
     ):
         """
         Initialize the SiteClient and immediately call the API.
@@ -62,7 +67,7 @@ class SiteClient:
         self.query = query
         self.user_agent = UserAgent().random
         self.additional_params = additional_params
-        self.config = ConfigLoader("../config/config.yml").load()
+        self.config = ConfigLoader("config/config.yml").load()
         logger.debug(
             "SiteClient initialized — query: '%s', page: %d, additional_params: %s",
             query, page, additional_params

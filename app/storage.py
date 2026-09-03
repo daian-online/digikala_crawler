@@ -6,9 +6,11 @@ from config_loader import ConfigLoader
 
 class UserStorage:
     def __init__(self):
-        self.config = ConfigLoader("../config/config.yml").load()
-        if self.config["data"]["data_folder"] not in os.listdir(self.config["data"]):
+        self.config = ConfigLoader("config/config.yml").load()
+
+        if self.config["data"]["data_folder"] not in os.listdir(".."):
             os.makedirs(self.config["data"]["data_folder"], exist_ok=True)
+
         self.data_file = self.config["data"]["data_file"]
 
         if not os.path.exists(self.data_file):
@@ -28,8 +30,15 @@ class UserStorage:
 
         if username in data["users"]:
             return False, "Username already exists"
-        elif gmail in data["users"]:
-            return False, "Gmail already exists"
+        elif " " in username or " " in gmail or " " in password:
+            return False, "Data cannot contain spaces"
+
+        users = data["users"]
+        for user in users:
+            if not gmail in users[user]["gmail"]:
+                continue
+            else:
+                return False, "Gmail already exists"
 
         data["users"][username] = {
             "gmail": gmail,
