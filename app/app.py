@@ -1,19 +1,24 @@
 import logging
 import os
-import threading
+from pathlib import Path
 import tkinter as tk
 from io import BytesIO
 from tkinter import messagebox, ttk, simpledialog
 
-import requests
+import base64
 from PIL import Image, ImageTk
 
 from storage import UserStorage
 from site_client import SiteClient
 from services import get_data as fetch_site_data
+from save_images import SaveImages
 from config_loader import ConfigLoader
 
-config = ConfigLoader("../config/config.yml").load()
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+CONFIG_PATH = BASE_DIR / "config" / "config.yml"
+
+config = ConfigLoader(CONFIG_PATH).load()
 
 os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
@@ -398,6 +403,7 @@ class SearchPage(tk.Frame):
         self.logger = logging.getLogger("app.SearchPage")
         self.current_query = ""
         self.selected_filters = {}
+        self.image_cache = SaveImages()
 
         # ── Top bar ──
         topbar = tk.Frame(self, bg=SURFACE, highlightbackground=BORDER,
@@ -511,7 +517,12 @@ class SearchPage(tk.Frame):
     def show_searching(self):
         self.searching_label.place(relx=0.5, rely=0.5, anchor="center")
         self.searching_label.lift()
-        self.update_idletasks()
+        # update_idletasks() alone only flushes pending geometry/redraw
+        # tasks — it doesn't reliably force a screen paint once we're
+        # about to block the main thread with a synchronous network call.
+        # update() processes idle tasks *and* pending events, guaranteeing
+        # the label is actually drawn before refresh_results blocks.
+        self.update()
 
     def hide_searching(self):
         self.searching_label.place_forget()
@@ -544,6 +555,17 @@ class SearchPage(tk.Frame):
             data = get_data(query=self.current_query,
                             additional_params=self.selected_filters)
             self.logger.info("Products found: %d", len(data.get("products", {})))
+
+            # Populate/refresh the image cache for this query before rendering,
+            # so render_products can pull images straight from the cache
+            # instead of hitting the network itself. We already have the
+            # products from get_data() above, so pass them straight in —
+            # otherwise save_images() would re-issue the exact same API
+            # request a second time just to get the same product list.
+            self.image_cache.save_images(query=self.current_query,
+                                          additional_params=self.selected_filters,
+                                          products=data.get("products", {}))
+
             self.render_products(data.get("products", {}))
             self.render_filters(data)
         except Exception as e:
@@ -599,8 +621,9 @@ class SearchPage(tk.Frame):
                          bg=SURFACE, fg=TEXT_MUTED, font=FONT_SMALL,
                          anchor="w").pack(fill="x", pady=(4, 0))
 
-            # Image goes at the bottom of the card, filled in asynchronously
-            # once the download finishes so the UI doesn't freeze.
+            # Image goes at the bottom of the card. `title` is the cache key —
+            # self.image_cache.save_images() (called in refresh_results) has
+            # already downloaded and cached the image, so we just read it back.
             image_label = tk.Label(
                 card, bg=SURFACE,
                 text="Loading image…" if image_url else "",
@@ -609,38 +632,35 @@ class SearchPage(tk.Frame):
             image_label.pack(anchor="center", pady=(10, 0))
 
             if image_url:
-                self._load_product_thumbnail(image_url, image_label)
+                self._load_product_thumbnail(title, image_label)
 
-    def _load_product_thumbnail(self, url, label, size=(140, 140)):
+    def _load_product_thumbnail(self, title, label, size=(140, 140)):
         """
-        Downloads the image at `url` on a background thread (so the UI stays
-        responsive), decodes/resizes it with Pillow, then hands the finished
-        PhotoImage back to the main thread via `self.after` to update `label`.
+        Reads the cached base64 image for `title` (populated by
+        self.image_cache.save_images() in refresh_results) and displays it.
+        No network calls happen here.
         """
-        def worker():
-            try:
-                response = requests.get(url, timeout=10)
-                response.raise_for_status()
-                img = Image.open(BytesIO(response.content))
-                img = img.convert("RGB").resize(size, Image.LANCZOS)
-                photo = ImageTk.PhotoImage(img)
-            except Exception as e:
-                self.logger.warning("Failed to load product image %s: %s", url, e)
-                self.after(0, lambda: label.config(text="Image unavailable", image=""))
+        try:
+            cached_b64 = self.image_cache.fetch(title)
+            if not cached_b64:
+                label.config(text="Image unavailable", image="")
                 return
 
-            def apply():
-                # Widget may have been destroyed (e.g. a new search ran)
-                # before the download finished — guard against that.
-                if not label.winfo_exists():
-                    return
-                label.config(image=photo, text="")
-                label.image = photo  # keep a reference on the widget itself
-                self.product_thumbnails.append(photo)  # and on the page too
+            image_bytes = base64.b64decode(cached_b64)
+            img = Image.open(BytesIO(image_bytes))
+            img = img.convert("RGB").resize(size, Image.LANCZOS)
+            photo = ImageTk.PhotoImage(img)
+        except Exception as e:
+            self.logger.warning("Failed to load cached image for '%s': %s", title, e)
+            if label.winfo_exists():
+                label.config(text="Image unavailable", image="")
+            return
 
-            self.after(0, apply)
-
-        threading.Thread(target=worker, daemon=True).start()
+        if not label.winfo_exists():
+            return
+        label.config(image=photo, text="")
+        label.image = photo  # keep a reference on the widget itself
+        self.product_thumbnails.append(photo)  # and on the page too
 
     def clear_filters(self):
         for widget in self.filter_frame.winfo_children():

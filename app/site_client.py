@@ -6,7 +6,7 @@ from fake_useragent import UserAgent
 
 from config_loader import ConfigLoader
 
-config = ConfigLoader("../config/config.yml").load()
+config = ConfigLoader("config/config.yml").load()
 
 os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
@@ -21,6 +21,16 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(config["log"]["log_file"])
+
+# fake_useragent's UserAgent() parses/loads its whole browser list on every
+# construction — that's expensive and was previously being paid on every
+# single SiteClient() call (i.e. every search AND every filter click).
+# Build it once and reuse the resulting string.
+_user_agent = UserAgent()
+
+# Reuse one HTTP connection pool across all SiteClient calls instead of
+# opening a fresh TCP/TLS connection for every request.
+_session = requests.Session()
 
 
 class SiteClient:
@@ -63,9 +73,9 @@ class SiteClient:
         self.page = page
         self.columns_per_page = 1
         self.query = query
-        self.user_agent = UserAgent().random
+        self.user_agent = _user_agent.random
         self.additional_params = additional_params
-        self.config = ConfigLoader("../config/config.yml").load()
+        self.config = ConfigLoader("config/config.yml").load()
         logger.debug(
             "SiteClient initialized — query: '%s', page: %d, additional_params: %s",
             query, page, additional_params
@@ -118,7 +128,7 @@ class SiteClient:
         api_url = self.config["digikala_api"]["api_url"]
         logger.info("Calling API — url: %s, params: %s", api_url, params)
 
-        response = requests.get(
+        response = _session.get(
             url=api_url,
             params=params,
             headers=headers,

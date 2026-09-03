@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    container_name: digikala_app
+    ports:
+      - "2026:2026"
+    environment:
+      - DISPLAY=$DISPLAY
+    volumes:
+      - ./logs/app.log:/app/logs/app.log
+      - ./data:/app/data
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    networks:
+      - digikala_network
+
+
+networks:
+  digikala_network:
+    driver: bridge
+
+    
