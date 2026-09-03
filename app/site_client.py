@@ -6,7 +6,7 @@ from fake_useragent import UserAgent
 
 from config_loader import ConfigLoader
 
-config = ConfigLoader("../config/config.yml").load()
+config = ConfigLoader("config/config.yml").load()
 
 os.makedirs(config["log"]["log_folder"], exist_ok=True)
 
@@ -75,7 +75,7 @@ class SiteClient:
         self.query = query
         self.user_agent = _user_agent.random
         self.additional_params = additional_params
-        self.config = ConfigLoader("../config/config.yml").load()
+        self.config = ConfigLoader("config/config.yml").load()
         logger.debug(
             "SiteClient initialized — query: '%s', page: %d, additional_params: %s",
             query, page, additional_params
