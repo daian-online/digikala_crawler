@@ -2,10 +2,10 @@ digikala_api:
   api_url: "https://api.digikala.com/v3/search/?"
 
 data:
-  data_folder: "../data/"
-  users_data: "../data/users.json"
-  images_data: "../data/images.json"
+  data_folder: "data/"
+  users_data: "data/users.json"
+  images_data: "data/images.json"
 
 log:
-  log_folder: "../logs"
-  log_file: "../logs/app.log"
+  log_folder: "logs"
+  log_file: "logs/app.log"
