@@ -7,7 +7,7 @@ from storage import UserStorage
 from site_client import SiteClient
 from config_loader import ConfigLoader
 
-config = ConfigLoader("../config/config.yml").load()
+config = ConfigLoader("config/config.yml").load()
 
 os.makedirs(config["log"]["log_folder"], exist_ok=True)
 

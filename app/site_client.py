@@ -67,7 +67,7 @@ class SiteClient:
         self.query = query
         self.user_agent = UserAgent().random
         self.additional_params = additional_params
-        self.config = ConfigLoader("../config/config.yml").load()
+        self.config = ConfigLoader("config/config.yml").load()
         logger.debug(
             "SiteClient initialized — query: '%s', page: %d, additional_params: %s",
             query, page, additional_params

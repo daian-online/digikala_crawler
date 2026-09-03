@@ -9,7 +9,7 @@ class ConfigLoader:
         if not self.config_path:
             return {}
         
-        with open(self.config_file_path, "r", encoding="utf-8") as f:
+        with open(self.config_path, "r", encoding="utf-8") as f:
             self.config = yaml.safe_load(f)
 
         return self.config

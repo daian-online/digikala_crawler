@@ -6,7 +6,7 @@ from config_loader import ConfigLoader
 
 class UserStorage:
     def __init__(self):
-        self.config = ConfigLoader("../config/config.yml").load()
+        self.config = ConfigLoader("config/config.yml").load()
 
         if self.config["data"]["data_folder"] not in os.listdir(".."):
             os.makedirs(self.config["data"]["data_folder"], exist_ok=True)
